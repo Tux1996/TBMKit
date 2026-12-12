@@ -117,6 +117,25 @@ before being treated as a bug.
   simple. [`TBMGrid`](../tbmkit-containers/src/main/kotlin/com/techbymoe/tbmkit/containers/grid/TBMGrid.kt)
   is the one built for columns that should size to their own content.
 
+## Navigation (Phase 4)
+
+- **`TBMNavigationStack` keys per-route saved state on `route.toString()`,**
+  not the route value itself — `rememberSaveableStateHolder`'s
+  `SaveableStateProvider` requires a key type `Bundle` can store, and an
+  arbitrary route object (a sealed-interface case, say) generally isn't
+  one, while its `toString()` always is. A side effect: two *equal* route
+  values pushed at different stack depths at the same time share one
+  saved-state slot. Give a route type a distinct field (an incrementing
+  id) if that case matters for it.
+- **`TBMFloatingTabBar`'s translucency is a flat color overlay,** the same
+  approximation `TBMButtonStyle.Glass` uses — a real backdrop-blur
+  sampling engine is Phase 6 (`tbmkit-effects`).
+- **`TBMNavigationSplitView` doesn't own navigation history** — on a
+  compact (phone-width) screen it shows exactly one of `sidebar`/`detail`,
+  picked by the caller's own `showingDetailOnCompact` flag, the same way
+  the real `NavigationSplitView` leaves that to its bound selection rather
+  than managing a back stack itself.
+
 ## Minimum touch target
 
 - iOS's HIG minimum is 44pt; Android's accessibility guidance calls for

@@ -4,6 +4,53 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Phase 4: Navigation ✅
+
+### Added
+
+- `tbmkit-navigation`: `TBMNavigationStack` (real push/pop via
+  `PredictiveBackHandler` — Android's actual predictive-back API — with a
+  live slide+scale preview as the gesture progresses, `AnimatedContent`
+  slide transitions direction-aware for push vs. pop, and per-route state
+  preservation via `rememberSaveableStateHolder`), `TBMNavigationLink`,
+  `TBMBackButton`, `TBMNavigationBar`, `TBMLargeTitleNavigationBar` (a
+  real large-title-to-inline collapse driven by scroll offset, plus
+  `rememberTBMLargeTitleCollapseFraction`), `TBMSearchNavigationBar`,
+  `TBMToolbar`/`TBMToolbarItem`/`TBMToolbarItemGroup`, `TBMTabView`/
+  `TBMTabBar`/`TBMTabItem`, `TBMFloatingTabBar`, `TBMBreadcrumb`,
+  `TBMNavigationSplitView`/`TBMSidebar`.
+- Two showcase screens (`Phase4ShowcaseScreen`, `Phase4bShowcaseScreen`)
+  verified on an emulator: pushed and popped a real detail screen via
+  `TBMNavigationLink`/`TBMBackButton`, popped via a genuine edge-swipe
+  predictive-back gesture, watched the large title collapse on scroll,
+  confirmed the toolbar/breadcrumb actions fire, switched `TBMTabView` and
+  `TBMFloatingTabBar` tabs independently, typed into
+  `TBMSearchNavigationBar`, and confirmed `TBMSidebar`'s selection drives
+  `TBMNavigationSplitView`'s detail pane.
+- `TBMNavigationStackStateTest` (push/pop/popToRoot/canGoBack/depth).
+
+### Fixed
+
+- A real crash, caught only by actually pushing a route on the emulator
+  (not by compiling): `TBMNavigationStack` passed the route value itself
+  as `SaveableStateProvider`'s key, which throws
+  `IllegalArgumentException` for any key type `Bundle` can't store — which
+  a route object generally isn't. Fixed by keying on `route.toString()`.
+  A second issue, found by actually navigating back and forth rather than
+  trusting the first fix: without wrapping each route in
+  `SaveableStateProvider` at all, `AnimatedContent` disposes off-screen
+  content, silently resetting a route's `rememberSaveable` state (scroll
+  position, say) on every pop. Confirmed fixed by scrolling, pushing,
+  popping, and watching the scroll position hold.
+
+### Notes
+
+- `TBMRefreshControl` and `TBMReorderableList` (Phase 3) remain the only
+  deferred items from earlier phases; see their notes above.
+- `TBMFloatingTabBar`'s translucency and `TBMNavigationStack`'s
+  `toString()`-keyed saved state are documented trade-offs — see
+  docs/limitations.md.
+
 ## [Unreleased] — Fix: `TBMButton`'s default shape looked "squared off"
 
 ### Fixed

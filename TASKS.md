@@ -147,15 +147,42 @@ reach for when that look is what's wanted. `TBMTable` assumes equal-width
 columns; reach for `TBMGrid` when columns need to size to their own
 content instead.
 
-## Phase 4 — Navigation (not started)
+## Phase 4 — Navigation ✅
 
-- [ ] TBMNavigationStack / TBMNavigationLink / TBMNavigationBar
-- [ ] TBMNavigationSplitView / TBMLargeTitleNavigationBar
-- [ ] TBMTabView / TBMTabBar / TBMTabItem
-- [ ] TBMToolbar / TBMToolbarItem / TBMToolbarItemGroup
-- [ ] TBMSidebar / TBMBackButton / TBMSearchNavigationBar
-- [ ] TBMFloatingTabBar / TBMBreadcrumb
-- [ ] Predictive back integration
+- [x] TBMNavigationStack (real push/pop, `AnimatedContent` slide
+      transitions, per-route state preservation via
+      `rememberSaveableStateHolder`) / TBMNavigationLink / TBMNavigationBar
+- [x] TBMNavigationSplitView (collapses to one pane below its breakpoint,
+      matching real `NavigationSplitView` phone behavior) /
+      TBMLargeTitleNavigationBar (real collapse driven by scroll offset)
+- [x] TBMTabView / TBMTabBar / TBMTabItem
+- [x] TBMToolbar / TBMToolbarItem / TBMToolbarItemGroup
+- [x] TBMSidebar / TBMBackButton / TBMSearchNavigationBar
+- [x] TBMFloatingTabBar / TBMBreadcrumb
+- [x] Predictive back integration — `PredictiveBackHandler` (the real
+      Android/Compose API for it, not a bare `BackHandler`), with a live
+      slide+scale preview driven by the gesture's own progress stream
+
+**Architecture note:** `tbmkit-navigation` depends on `tbmkit-containers`
+(for `TBMListRow`/`TBMDivider` inside nav bars and links) and
+`tbmkit-inputs` (for `TBMSearchBar` inside `TBMSearchNavigationBar`), the
+same cross-feature-module pattern used elsewhere — both as
+`implementation`, not `api`, so navigation doesn't leak their types
+through its own public surface.
+
+**A real bug caught by emulator interaction, not compiling:**
+`TBMNavigationStack`'s first version crashed immediately
+(`IllegalArgumentException: Type of the key Root is not supported`) the
+moment a route was pushed, because `rememberSaveableStateHolder`'s
+`SaveableStateProvider` requires a `Bundle`-storable key and a route value
+(a `data object`/sealed interface instance) isn't one. Fixed by keying on
+`route.toString()` instead. A second, quieter issue surfaced only by
+actually navigating back and forth in the emulator: without that
+`SaveableStateProvider` wrapper at all, `AnimatedContent` disposes
+off-screen content, so a route's `rememberSaveable` state (scroll
+position, for instance) silently reset on every pop — confirmed fixed by
+scrolling the root screen, pushing a detail screen, popping back, and
+watching the scroll position hold.
 
 ## Phase 5 — Presentation (not started)
 
