@@ -4,6 +4,21 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Fix: `TBMButton`'s default shape looked "squared off"
+
+### Fixed
+
+- `TBMButtonShape.Automatic` resolved to a fixed-radius rounded rectangle
+  (the `TBMShapes` corner tokens — 14dp/20dp/etc.), which looks visibly
+  "squared off" next to a real iOS button at the same height, where
+  bordered/tinted/prominent buttons default to a full capsule with ends
+  rounded to exactly half the button's height. Caught by comparing against
+  a real iOS app screenshot (a full-width "Review" CTA button). Fixed by
+  having `Automatic` resolve to `shapes.capsule` instead; `RoundedRectangle`
+  stays available as an explicit opt-in for the squarer look. Verified on
+  an emulator — every default-shape button (Bordered, Tinted, Destructive,
+  Glass, Glass Prominent) now renders as a true pill.
+
 ## [Unreleased] — Phase 3: Containers (mostly done)
 
 ### Added

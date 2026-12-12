@@ -111,9 +111,15 @@ internal fun tbmButtonTextStyle(size: TBMControlSize): TextStyle = when (size) {
 }
 
 private fun resolveButtonShape(shape: TBMButtonShape, size: TBMControlSize, shapes: TBMShapes): Shape = when (shape) {
-    TBMButtonShape.Capsule -> shapes.capsule
+    // Real iOS buttons — bordered, borderedProminent, tinted, glass, at
+    // every control size — default to a full capsule, not a modest
+    // rounded rectangle; a fixed-radius corner looks "squared off" next
+    // to the real system button it's standing in for. `RoundedRectangle`
+    // stays available below for a call site that explicitly wants that
+    // squarer look instead.
+    TBMButtonShape.Automatic, TBMButtonShape.Capsule -> shapes.capsule
     TBMButtonShape.Circle -> CircleShape
-    TBMButtonShape.RoundedRectangle, TBMButtonShape.Automatic -> when (size) {
+    TBMButtonShape.RoundedRectangle -> when (size) {
         TBMControlSize.Mini, TBMControlSize.Small -> shapes.small
         TBMControlSize.Regular -> shapes.medium
         TBMControlSize.Large -> shapes.large
