@@ -95,6 +95,28 @@ before being treated as a bug.
   friends) is Phase 6 (`tbmkit-effects`); these two button styles should
   be revisited once it exists.
 
+## Containers (Phase 3)
+
+- **`TBMRefreshControl` and `TBMReorderableList` are not built yet.**
+  Pull-to-refresh needs a hand-built `NestedScrollConnection` (there is no
+  Material-free stock pull-refresh widget to lean on), and drag-to-reorder
+  needs its own long-press-then-drag gesture state machine; both are the
+  kind of interaction code CLAUDE.md specifically warns needs real,
+  dedicated verification rather than being rushed alongside a dozen other
+  components. Tracked as the one piece of Phase 3 still open.
+- **`TBMList`'s style treatment is a simplified approximation.** Real iOS
+  inset-grouped lists merge every row of one section into a single
+  continuous rounded card with internal dividers; `TBMList` instead gives
+  each row its own small rounded corners with a gap, per style. The
+  "merge rows of a section into one card" look is what `TBMSection`
+  (used inside a `TBMForm`) already does correctly — reach for that
+  when a real grouped-section layout is wanted, and treat `TBMList`'s
+  style parameter as governing background/margins for a flat list only.
+- **`TBMTable` always sizes its columns equally.** SwiftUI's `Table` is
+  mainly an iPad/Mac control; this phone-first implementation keeps it
+  simple. [`TBMGrid`](../tbmkit-containers/src/main/kotlin/com/techbymoe/tbmkit/containers/grid/TBMGrid.kt)
+  is the one built for columns that should size to their own content.
+
 ## Minimum touch target
 
 - iOS's HIG minimum is 44pt; Android's accessibility guidance calls for

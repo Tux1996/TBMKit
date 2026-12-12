@@ -4,6 +4,41 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Phase 3: Containers (mostly done)
+
+### Added
+
+- `tbmkit-containers`: `TBMVStack`/`TBMHStack`/`TBMZStack`, `TBMLazyVStack`/
+  `TBMLazyHStack`, `TBMLazyVGrid`/`TBMLazyHGrid` (+ `TBMGridCells`),
+  `TBMGrid`/`TBMGridRow` (a genuine two-pass custom `Layout` — real cells
+  measured for their intrinsic size first, then column widths/row heights
+  computed from that, not a `LazyVerticalGrid` with equal tracks),
+  `TBMScrollView`, `TBMSpacer`, `TBMDivider`, `TBMGroup`, `TBMGroupBox`,
+  `TBMCard`, `TBMSafeArea`, `TBMGeometryReader` (real
+  `onGloballyPositioned` size), `TBMViewThatFits` (`SubcomposeLayout`),
+  `TBMAdaptiveLayout`, `TBMContentUnavailableView`, `TBMListRow`,
+  `TBMSection`, `TBMForm`, `TBMList` + `TBMListStyle`, `TBMForEach`,
+  `TBMSettingsRow`/`TBMSettingsGroup`, `TBMDisclosureGroup`,
+  `TBMExpandableRow`, `TBMOutlineGroup`, `TBMTable`/`TBMTableColumn`,
+  `TBMSwipeActions` (real horizontal drag-to-reveal with
+  snap-open/spring-closed).
+- A Phase 3 showcase screen exercising every component above, verified on
+  an emulator: the column-aligned `TBMGrid` lining up unequal cell widths
+  correctly, `TBMSwipeActions`' drag reveal and delete action firing,
+  `TBMOutlineGroup`'s expand/collapse, `TBMGeometryReader` reporting a
+  real measured width, and `TBMSection`-inside-`TBMForm` rendering as one
+  continuous grouped card.
+- `TBMGridRowTest` (the row builder collects exactly the cells added).
+
+### Notes
+
+- `TBMRefreshControl` and `TBMReorderableList` are deferred — both need
+  dedicated gesture-state work (a hand-built `NestedScrollConnection` for
+  pull-to-refresh, long-press-then-drag for reordering) that's better
+  verified on its own; see docs/limitations.md.
+- `TBMList`'s per-style treatment and `TBMTable`'s equal-width columns are
+  documented simplifications — see docs/limitations.md.
+
 ## [Unreleased] — Phase 2: Core controls ✅
 
 ### Added

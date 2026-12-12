@@ -108,23 +108,44 @@ compact style and `TBMDatePicker`/`TBMTimePicker` are built on
 `TBMWheelPicker` and `TBMPopUpButton` rather than being separate
 implementations — real composition, not three copies of similar code.
 
-## Phase 3 — Containers (not started)
+## Phase 3 — Containers (mostly done)
 
-- [ ] TBMVStack / TBMHStack / TBMZStack
-- [ ] TBMLazyVStack / TBMLazyHStack / TBMLazyVGrid / TBMLazyHGrid
-- [ ] TBMGrid / TBMGridRow
-- [ ] TBMScrollView
-- [ ] TBMSpacer / TBMDivider / TBMGroup / TBMGroupBox
-- [ ] TBMGeometryReader / TBMViewThatFits / TBMAdaptiveLayout
-- [ ] TBMCard
-- [ ] TBMSafeArea
-- [ ] TBMList / TBMListRow / TBMForm / TBMSection / TBMForEach
-- [ ] TBMOutlineGroup / TBMDisclosureGroup
-- [ ] TBMTable / TBMTableColumn
-- [ ] TBMContentUnavailableView
-- [ ] TBMSettingsRow / TBMSettingsGroup
-- [ ] TBMSwipeActions / TBMRefreshControl / TBMReorderableList / TBMExpandableRow
-- [ ] List styles: automatic/plain/grouped/inset/inset grouped/sidebar
+- [x] TBMVStack / TBMHStack / TBMZStack
+- [x] TBMLazyVStack / TBMLazyHStack / TBMLazyVGrid / TBMLazyHGrid
+- [x] TBMGrid / TBMGridRow (a genuine two-pass custom `Layout` — intrinsic
+      cell sizes first, then shared column widths/row heights — not a
+      `LazyVerticalGrid` with equal tracks)
+- [x] TBMScrollView
+- [x] TBMSpacer / TBMDivider / TBMGroup / TBMGroupBox
+- [x] TBMGeometryReader (real `onGloballyPositioned` size, not just
+      incoming constraints) / TBMViewThatFits (`SubcomposeLayout`,
+      measures each candidate and places the first that fits) /
+      TBMAdaptiveLayout (`BoxWithConstraints` breakpoint switch)
+- [x] TBMCard
+- [x] TBMSafeArea
+- [x] TBMList / TBMListRow / TBMForm / TBMSection / TBMForEach
+- [x] TBMOutlineGroup (recursive, independently-collapsible tree) /
+      TBMDisclosureGroup
+- [x] TBMTable / TBMTableColumn
+- [x] TBMContentUnavailableView
+- [x] TBMSettingsRow / TBMSettingsGroup
+- [x] TBMSwipeActions (real horizontal drag reveal, snap-open/spring-closed)
+- [ ] TBMRefreshControl / TBMReorderableList — deferred: both need careful
+      `NestedScrollConnection`/drag-reorder gesture work that deserves its
+      own dedicated verification pass rather than being rushed alongside
+      everything else in this phase; see "Deferred" below.
+- [x] TBMExpandableRow
+- [x] List styles: automatic/plain/grouped/inset/inset grouped/sidebar
+      (`TBMListStyle`, consumed by `TBMList`)
+
+**Architecture note:** `TBMList`'s per-style treatment (background, row
+corners/margins) is a simplified approximation — it does not merge every
+row of one logical section into a single continuous rounded card the way
+real iOS inset-grouped lists do; that full grouping behavior is what
+`TBMSection` (inside a `TBMForm`) already provides, and is the one to
+reach for when that look is what's wanted. `TBMTable` assumes equal-width
+columns; reach for `TBMGrid` when columns need to size to their own
+content instead.
 
 ## Phase 4 — Navigation (not started)
 

@@ -13,16 +13,16 @@ built from Compose Foundation, Compose UI, Canvas and native Android
 APIs, with **no Material Design dependency anywhere** (enforced by an
 automated Gradle check — see [CLAUDE.md](CLAUDE.md)).
 
-> **Status: Phase 2 of 8 (Core controls) complete.** The theme, color,
-> typography, spacing, shape and accessibility systems (Phase 1) are done.
-> All of Phase 2's buttons, toggle, slider/range slider, stepper,
-> segmented control, menus/pop-up buttons, pickers (including the
-> wheel-style date/time pickers and a color picker), text field/secure
-> field/text editor/search bar/number field/OTP field/link text, and the
-> text primitives (`TBMText`, `TBMLabel`, …) are built, unit-tested and
-> verified on an emulator. Lists, navigation, sheets, glass effects and
-> icons (Phases 3–6) haven't been built yet. See [TASKS.md](TASKS.md) for
-> the full, honest checklist and what's next.
+> **Status: Phase 3 of 8 (Containers), mostly done.** Phases 1 (Foundation)
+> and 2 (Core controls — buttons, toggle, sliders, pickers, menus, text
+> inputs) are complete. Phase 3's stacks, lazy/grid layouts, scroll view,
+> cards, geometry reader, adaptive layout, lists/forms/sections, settings
+> rows, disclosure/outline groups, a table and swipe-to-reveal actions are
+> built, unit-tested and verified on an emulator; pull-to-refresh and
+> drag-to-reorder are the one piece still open, deferred for their own
+> dedicated gesture-verification pass. Navigation, sheets, glass effects
+> and icons (Phases 4–6) haven't been built yet. See
+> [TASKS.md](TASKS.md) for the full, honest checklist and what's next.
 
 ## Why this exists
 
