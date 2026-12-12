@@ -1,0 +1,78 @@
+# Known platform differences and limitations
+
+This file tracks where TBMKit knowingly diverges from real iOS/SwiftUI
+behavior, and why — so a gap found later during visual-parity testing
+(section 22's checklist) can be checked against "known and deliberate"
+before being treated as a bug.
+
+## Typography
+
+- **Font**: TBMKit ships Inter (SIL Open Font License 1.1) as its default
+  typeface, not San Francisco — SF Pro isn't legally redistributable.
+  Inter was picked because it's a similarly-proportioned grotesque
+  humanist sans with a comparable x-height, not because it's metrically
+  identical to SF Pro. Override `LocalTBMFontFamily` to supply a different
+  family, including a properly licensed SF Pro build if an app has one.
+  License text: `tbmkit-core/src/main/assets/licenses/inter_OFL.txt`.
+- **Letter spacing (tracking)**: left at the platform default (`0`) for
+  every style. HIG publishes specific tracking values per text style, but
+  they weren't hand-verified for this pass, so no number was guessed.
+  This is the first thing to tune once real iOS screenshots are available
+  for comparison.
+- **Line heights**: taken directly from HIG's published default
+  line-height table, not derived.
+- **Dynamic Type**: handled implicitly — every size is in `.sp`, which
+  Android already scales with the system font-size setting. No separate
+  "Dynamic Type" mechanism was built because Android's existing one
+  covers the same need.
+
+## Shapes
+
+- **`TBMContinuousRoundedCornerShape`** approximates iOS's "continuous"
+  corner curve (`UIBezierPath`'s `.continuous` corner style) using a
+  sampled quarter-superellipse (Lamé curve, `(x/r)^n + (y/r)^n = 1`) per
+  corner, not Apple's actual (private, unpublished) Bézier construction.
+  It is visually closer to iOS than a plain circular-arc rounded rect, but
+  it is a documented mathematical approximation, not a pixel-identical
+  clone. The `smoothness` exponent is a tunable starting point pending
+  comparison against real screenshots.
+- **`TBMCapsuleShape`** uses true circular-arc semicircle caps (a stadium
+  shape), which *is* exactly how iOS's capsule shape works — no
+  approximation needed there.
+
+## Colors
+
+- The system color palette, label alpha values, separator colors and fill
+  colors are iOS 18's publicly documented HIG reference values (or, for
+  separators/fills, widely-cited community-verified approximations where
+  Apple doesn't publish an exact number). They are **starting values**,
+  explicitly called out as such in the original spec — "not a guarantee of
+  parity with every iOS version." Expect to retune some of these once
+  compared side-by-side with real screenshots.
+
+## Accessibility
+
+- **Reduced Transparency**: Android has no system-wide equivalent to iOS's
+  "Reduce Transparency" toggle. `TBMTheme`'s `reducedTransparency` flag
+  defaults to `false`; an app that wants this needs to wire its own
+  setting (e.g. a toggle in its own Settings screen) into `TBMTheme`'s
+  `reducedTransparency` parameter. The Phase 7 Settings tab is expected to
+  be exactly that toggle for the showcase app itself.
+- **Reduced Motion**: *is* read from a real system signal —
+  `Settings.Global.ANIMATOR_DURATION_SCALE == 0f` — which is the closest
+  Android equivalent and the standard way Android apps detect this.
+
+## Minimum touch target
+
+- iOS's HIG minimum is 44pt; Android's accessibility guidance calls for
+  48dp. TBMKit follows the stricter Android number
+  (`TBMMinimumTouchTarget` = 48dp) rather than the iOS one, since this is
+  a native Android library and Android's own accessibility scanner checks
+  against 48dp.
+
+## Build environment
+
+- compileSdk/targetSdk are pinned to 34 because newer SDK platforms (35+)
+  weren't installed in the environment this was built in. This is a
+  install-time gap, not a design decision — bump once the platform is
+  available.
