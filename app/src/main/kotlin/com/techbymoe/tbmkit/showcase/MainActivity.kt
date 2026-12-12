@@ -23,6 +23,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -31,10 +32,14 @@ import com.techbymoe.tbmkit.core.colors.TBMColor
 import com.techbymoe.tbmkit.core.colors.TBMColorScheme
 import com.techbymoe.tbmkit.core.modifiers.tbmPressable
 import com.techbymoe.tbmkit.core.shapes.TBMContinuousRoundedCornerShape
+import com.techbymoe.tbmkit.core.text.TBMText
 import com.techbymoe.tbmkit.core.theme.TBMAppearance
 import com.techbymoe.tbmkit.core.theme.TBMDesignStyle
 import com.techbymoe.tbmkit.core.theme.TBMTheme
 import com.techbymoe.tbmkit.core.typography.TBMTypography
+import com.techbymoe.tbmkit.controls.segmented.TBMSegmentedControl
+
+private enum class ShowcasePhase { Phase1, Phase2 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +47,39 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TBMTheme(appearance = TBMAppearance.System, designStyle = TBMDesignStyle.Classic) {
-                Phase1ShowcaseScreen()
+                ShowcaseRoot()
+            }
+        }
+    }
+}
+
+@Composable
+private fun ShowcaseRoot() {
+    val colors = TBMTheme.colors
+    val spacing = TBMTheme.spacing
+    var phase by remember { mutableStateOf(ShowcasePhase.Phase2) }
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(colors.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing),
+    ) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            TBMSegmentedControl(
+                items = ShowcasePhase.entries.toList(),
+                selected = phase,
+                onSelectedChange = { phase = it },
+                modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm),
+            ) { item ->
+                TBMText(
+                    text = if (item == ShowcasePhase.Phase1) "Phase 1" else "Phase 2",
+                    style = TBMTheme.typography.footnote,
+                )
+            }
+            when (phase) {
+                ShowcasePhase.Phase1 -> Phase1ShowcaseScreen()
+                ShowcasePhase.Phase2 -> Phase2ShowcaseScreen()
             }
         }
     }
@@ -63,70 +100,63 @@ private fun Phase1ShowcaseScreen() {
     val spacing = TBMTheme.spacing
     var tapCount by remember { mutableIntStateOf(0) }
 
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.lg, vertical = spacing.xl),
+        verticalArrangement = Arrangement.spacedBy(spacing.xl),
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = spacing.lg, vertical = spacing.xl),
-            verticalArrangement = Arrangement.spacedBy(spacing.xl),
-        ) {
-            BasicText(text = "TBMKit", style = typography.largeTitle.copy(color = colors.label))
+        BasicText(text = "TBMKit", style = typography.largeTitle.copy(color = colors.label))
+        BasicText(
+            text = "Apple-inspired design. Native Android performance.",
+            style = typography.subheadline.copy(color = colors.secondaryLabel),
+        )
+
+        SectionCard(title = "Phase 1 — Foundation", colors = colors, typography = typography) {
             BasicText(
-                text = "Apple-inspired design. Native Android performance.",
-                style = typography.subheadline.copy(color = colors.secondaryLabel),
+                "Theme, colors, typography, spacing, shapes and accessibility " +
+                    "foundations are in place. Tap the swatch below — it uses " +
+                    "Modifier.tbmPressable, the shared press-feedback modifier " +
+                    "every future control will build on.",
+                style = typography.body.copy(color = colors.label),
             )
+        }
 
-            SectionCard(title = "Phase 1 — Foundation", colors = colors, typography = typography) {
-                BasicText(
-                    "Theme, colors, typography, spacing, shapes and accessibility " +
-                        "foundations are in place. Tap the swatch below — it uses " +
-                        "Modifier.tbmPressable, the shared press-feedback modifier " +
-                        "every future control will build on.",
-                    style = typography.body.copy(color = colors.label),
-                )
-            }
-
-            SectionCard(title = "Color scheme", colors = colors, typography = typography) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
-                ) {
-                    listOf(
-                        TBMColor.SystemBlue.resolve(colors.isDark),
-                        TBMColor.SystemGreen.resolve(colors.isDark),
-                        TBMColor.SystemRed.resolve(colors.isDark),
-                        TBMColor.SystemOrange.resolve(colors.isDark),
-                        TBMColor.SystemPurple.resolve(colors.isDark),
-                    ).forEach { swatch ->
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .background(swatch, TBMContinuousRoundedCornerShape(10.dp)),
-                        )
-                    }
-                }
-            }
-
-            SectionCard(title = "Continuous corner + press feedback", colors = colors, typography = typography) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .background(colors.accent, TBMContinuousRoundedCornerShape(16.dp))
-                        .tbmPressable(contentDescription = "Tap counter") { tapCount++ },
-                    contentAlignment = androidx.compose.ui.Alignment.Center,
-                ) {
-                    BasicText(
-                        text = "Tapped $tapCount times",
-                        style = typography.headline.copy(color = androidx.compose.ui.graphics.Color.White),
+        SectionCard(title = "Color scheme", colors = colors, typography = typography) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                listOf(
+                    TBMColor.SystemBlue.resolve(colors.isDark),
+                    TBMColor.SystemGreen.resolve(colors.isDark),
+                    TBMColor.SystemRed.resolve(colors.isDark),
+                    TBMColor.SystemOrange.resolve(colors.isDark),
+                    TBMColor.SystemPurple.resolve(colors.isDark),
+                ).forEach { swatch ->
+                    Box(
+                        modifier = Modifier
+                            .size(36.dp)
+                            .background(swatch, TBMContinuousRoundedCornerShape(10.dp)),
                     )
                 }
+            }
+        }
+
+        SectionCard(title = "Continuous corner + press feedback", colors = colors, typography = typography) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(56.dp)
+                    .background(colors.accent, TBMContinuousRoundedCornerShape(16.dp))
+                    .tbmPressable(contentDescription = "Tap counter") { tapCount++ },
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                BasicText(
+                    text = "Tapped $tapCount times",
+                    style = typography.headline.copy(color = androidx.compose.ui.graphics.Color.White),
+                )
             }
         }
     }

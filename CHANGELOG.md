@@ -4,6 +4,50 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Phase 2: Core controls (in progress)
+
+### Added
+
+- Text primitives in `tbmkit-core` (`core.text`): `TBMText` (the
+  `BasicText`-backed leaf view every other component now renders labels
+  through), `TBMLabel` (icon + text), `TBMPlaceholder`, `TBMFormattedNumber`/
+  `TBMFormattedDate` (locale-aware `NumberFormat`/`DateFormat`-backed).
+  `LocalTBMContentColor`, TBMKit's own ambient content-color
+  `CompositionLocal`, lets a container like `TBMButton` tell its content
+  slot's `TBMText` what color to render in.
+- `tbmkit-controls`: `TBMButton` (all 9 styles × 4 shapes × 5 sizes),
+  `TBMIconButton`, `TBMLabelButton`, `TBMToggle` (real `UISwitch` metrics,
+  spring-animated), `TBMSlider`/`TBMRangeSlider` (Canvas-drawn,
+  tap-to-jump + drag-to-scrub, optional step quantization), `TBMStepper`,
+  `TBMSegmentedControl` (generic, animated sliding indicator), `TBMLink`
+  (real `ACTION_VIEW`), `TBMShareButton` (real `ACTION_SEND` chooser),
+  `TBMPasteButton` (real system clipboard read), `TBMEditButton`.
+- `tbmkit-inputs`: `TBMTextField` (`BasicTextField`-backed, clear button,
+  icon slots), `TBMSecureField` (`PasswordVisualTransformation` + reveal
+  toggle), `TBMLabeledContent`.
+- A Phase 2 showcase screen (`Phase2ShowcaseScreen`, switched to via a
+  `TBMSegmentedControl` at the top of the showcase app) exercising every
+  component above with live state, verified on an emulator in both light
+  and dark mode: button styles, toggle on/off, segmented selection,
+  slider/range-slider drag, stepper clamping, text field focus/typing/
+  clear, and the real Android share sheet.
+- Unit tests: `TBMButtonVisualsTest` (every style resolves to the right
+  background/content colors) and `TBMSliderSteppingTest` (the slider's
+  fraction-to-value quantization math, extracted to a plain testable
+  function, `tbmSliderFractionToValue`).
+
+### Notes
+
+- `TBMPicker`, `TBMWheelPicker`, `TBMDatePicker`/`TBMTimePicker`/
+  `TBMDateTimePicker`, `TBMColorPicker`, `TBMMenu`, `TBMPullDownButton`,
+  `TBMPopUpButton`, `TBMTextEditor`, `TBMSearchBar`, `TBMNumberField`,
+  `TBMOTPField` and `TBMLinkText` are the remaining Phase 2 items —
+  deferred to a follow-up session rather than shipped shallow; see
+  TASKS.md.
+- Icon-dependent interactions (the text field clear button, the secure
+  field reveal toggle) use plain Unicode glyphs pending `TBMIcons`
+  (Phase 6) — see docs/limitations.md.
+
 ## [Unreleased] — Phase 1: Foundation
 
 ### Added

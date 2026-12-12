@@ -13,11 +13,15 @@ built from Compose Foundation, Compose UI, Canvas and native Android
 APIs, with **no Material Design dependency anywhere** (enforced by an
 automated Gradle check — see [CLAUDE.md](CLAUDE.md)).
 
-> **Status: Phase 1 of 8 (Foundation).** The theme, color, typography,
-> spacing, shape and accessibility systems are implemented and tested; the
-> component library itself (buttons, lists, navigation, sheets, glass
-> effects, icons…) has not been built yet. See [TASKS.md](TASKS.md) for
-> the full, honest checklist and what's next.
+> **Status: Phase 2 of 8 (Core controls), in progress.** The theme, color,
+> typography, spacing, shape and accessibility systems (Phase 1) are done.
+> Buttons, toggle, slider/range slider, stepper, segmented control, text
+> field/secure field, and the text primitives (`TBMText`, `TBMLabel`, …)
+> are built and verified on an emulator; pickers, menus, date/time
+> pickers, the text editor and search bar are still to come. Lists,
+> navigation, sheets, glass effects and icons (Phases 3–6) haven't been
+> built yet. See [TASKS.md](TASKS.md) for the full, honest checklist and
+> what's next.
 
 ## Why this exists
 

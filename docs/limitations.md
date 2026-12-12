@@ -62,6 +62,25 @@ before being treated as a bug.
   `Settings.Global.ANIMATOR_DURATION_SCALE == 0f` — which is the closest
   Android equivalent and the standard way Android apps detect this.
 
+## Icons (Phase 2 controls, pending `TBMIcons`)
+
+- `TBMIcons` (the SF-Symbols-inspired icon library) is Phase 6 work and
+  doesn't exist yet. Until then, the handful of Phase 2 components that
+  need a small glyph — `TBMTextField`'s clear button, `TBMSecureField`'s
+  show/hide-password toggle — use a plain Unicode character (`✕`, `◉`/`○`)
+  rather than a drawn icon. The *behavior* behind each (clearing the
+  field, toggling `PasswordVisualTransformation`) is real and tested; only
+  the glyph is a stand-in, swap it out once `TBMIcons` ships.
+
+## Liquid Glass (Phase 2 button styles, pending the graphics engine)
+
+- `TBMButtonStyle.Glass` and `.GlassProminent` approximate iOS 26's Liquid
+  Glass with a flat translucent color overlay (`tbmButtonVisuals` in
+  `tbmkit-controls`), not a real backdrop blur/refraction sample of what's
+  behind the button. The real sampling engine (`TBMGlassEffect` and
+  friends) is Phase 6 (`tbmkit-effects`); these two button styles should
+  be revisited once it exists.
+
 ## Minimum touch target
 
 - iOS's HIG minimum is 44pt; Android's accessibility guidance calls for

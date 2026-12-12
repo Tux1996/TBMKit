@@ -32,20 +32,30 @@ covered by at least one test — not just that a file with that name exists.
       `createOutline` path (Robolectric) — the shape test is what would
       have caught the NaN bug found and fixed this phase
 
-## Phase 2 — Core controls (not started)
+## Phase 2 — Core controls (in progress)
 
-- [ ] TBMButton (Automatic/Plain/Borderless/Bordered/Bordered prominent/
+- [x] TBMText / TBMLabel / TBMPlaceholder / TBMFormattedText
+      (`TBMFormattedNumber`/`TBMFormattedDate`) — landed in `tbmkit-core`
+      (see "Architecture note" below), replacing `BasicText` in the
+      Phase 2 showcase screen. `BasicText`-based.
+- [x] TBMButton (Automatic/Plain/Borderless/Bordered/Bordered prominent/
       Tinted/Destructive/Glass/Glass prominent styles; capsule/rounded
-      rectangle/circle/automatic shapes; mini–extraLarge sizes)
-- [ ] TBMIconButton
-- [ ] TBMLabelButton
-- [ ] TBMToggle
-- [ ] TBMSlider
-- [ ] TBMRangeSlider
-- [ ] TBMStepper
+      rectangle/circle/automatic shapes; mini–extraLarge sizes) — content-
+      slot base plus a `text:` convenience overload, per the spec's own
+      example
+- [x] TBMIconButton (circular, content-description required — no default,
+      so an icon-only button can't ship silently inaccessible)
+- [x] TBMLabelButton (icon + text content)
+- [x] TBMToggle (hand-drawn capsule track + circular thumb at real
+      `UISwitch` metrics, spring-animated, "Reduce Motion" aware)
+- [x] TBMSlider (Canvas-drawn track, tap-to-jump + drag-to-scrub, optional
+      step quantization — stepping logic is a pure, unit-tested function)
+- [x] TBMRangeSlider (two independent thumbs on one track)
+- [x] TBMStepper (clamped −/+ control, optional leading label slot)
+- [x] TBMSegmentedControl (generic over any equatable type, animated
+      sliding selection indicator)
 - [ ] TBMPicker
 - [ ] TBMWheelPicker
-- [ ] TBMSegmentedControl
 - [ ] TBMDatePicker
 - [ ] TBMTimePicker
 - [ ] TBMDateTimePicker
@@ -53,21 +63,36 @@ covered by at least one test — not just that a file with that name exists.
 - [ ] TBMMenu
 - [ ] TBMPullDownButton
 - [ ] TBMPopUpButton
-- [ ] TBMEditButton
-- [ ] TBMShareButton
-- [ ] TBMPasteButton
-- [ ] TBMLink
-- [ ] TBMText / TBMLabel (replaces `BasicText` in the showcase app)
-- [ ] TBMTextField
-- [ ] TBMSecureField
+- [x] TBMEditButton
+- [x] TBMShareButton (launches the real `ACTION_SEND` chooser)
+- [x] TBMPasteButton (reads the real system clipboard)
+- [x] TBMLink (real `ACTION_VIEW` intent)
+- [x] TBMTextField (`BasicTextField`-based, clear button, leading/trailing
+      icon slots, real focus/keyboard handling)
+- [x] TBMSecureField (`PasswordVisualTransformation`, reveal toggle)
 - [ ] TBMTextEditor
 - [ ] TBMSearchBar
-- [ ] TBMLabeledContent
-- [ ] TBMFormattedText
+- [x] TBMLabeledContent (in `tbmkit-inputs`)
 - [ ] TBMNumberField
 - [ ] TBMOTPField
-- [ ] TBMPlaceholder
 - [ ] TBMLinkText
+
+**Architecture note:** `TBMText`/`TBMLabel`/`TBMPlaceholder`/
+`TBMFormattedText` live in `tbmkit-core` (package `core.text`), not
+`tbmkit-inputs`, even though section 5 of the spec groups them with text
+input. Every button and form control needs a text renderer for its label,
+and `tbmkit-controls` only depends on `tbmkit-core` (not `tbmkit-inputs`,
+to avoid a cross-feature-module dependency) — so the primitive leaf `Text`
+view, like SwiftUI's own, belongs at the root alongside typography/colors.
+Also new in `tbmkit-core`: `LocalTBMContentColor`, an ambient
+content-color `CompositionLocal` (TBMKit's own, not Material's) so a
+container like `TBMButton` can tell the `TBMText` in its content slot what
+color to render in.
+
+Icon-dependent components (the text field clear button, the secure field
+reveal toggle) currently use plain Unicode glyphs as placeholders — there
+is no icon library yet (`TBMIcons` is Phase 6). Swap these for real icons
+once that module exists; see docs/limitations.md.
 
 ## Phase 3 — Containers (not started)
 
