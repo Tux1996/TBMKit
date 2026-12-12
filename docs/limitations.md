@@ -65,12 +65,26 @@ before being treated as a bug.
 ## Icons (Phase 2 controls, pending `TBMIcons`)
 
 - `TBMIcons` (the SF-Symbols-inspired icon library) is Phase 6 work and
-  doesn't exist yet. Until then, the handful of Phase 2 components that
-  need a small glyph — `TBMTextField`'s clear button, `TBMSecureField`'s
-  show/hide-password toggle — use a plain Unicode character (`✕`, `◉`/`○`)
-  rather than a drawn icon. The *behavior* behind each (clearing the
-  field, toggling `PasswordVisualTransformation`) is real and tested; only
-  the glyph is a stand-in, swap it out once `TBMIcons` ships.
+  doesn't exist yet. Until then, the Phase 2 components that need a small
+  glyph — `TBMTextField`'s clear button, `TBMSecureField`'s show/hide
+  toggle, `TBMSearchBar`'s magnifier, `TBMPopUpButton`/`TBMPicker`'s caret,
+  `TBMPullDownButton`'s sample ellipsis trigger in the showcase — use a
+  plain Unicode character rather than a drawn icon. The *behavior* behind
+  each (clearing the field, toggling `PasswordVisualTransformation`,
+  opening the popup) is real and tested; only the glyph is a stand-in,
+  swap it out once `TBMIcons` ships.
+
+## `TBMWheelPicker` external-sync behavior
+
+- `TBMWheelPicker` reconciles its own scroll-driven selection with an
+  externally-changed `selectedIndex` (e.g. `TBMDatePicker`'s day wheel
+  being clamped when the month wheel changes) by re-scrolling only when
+  `selectedIndex` differs from what the wheel itself last reported — so a
+  live user drag is never fought. This works well for the clamping case it
+  was built for, but it means a caller driving the wheel open-loop (e.g.
+  jumping straight to an arbitrary index from outside, unrelated to a
+  clamp) will see it animate there, not snap instantly. Acceptable for
+  Phase 2; revisit if a future use case needs an instant jump.
 
 ## Liquid Glass (Phase 2 button styles, pending the graphics engine)
 

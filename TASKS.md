@@ -32,7 +32,7 @@ covered by at least one test — not just that a file with that name exists.
       `createOutline` path (Robolectric) — the shape test is what would
       have caught the NaN bug found and fixed this phase
 
-## Phase 2 — Core controls (in progress)
+## Phase 2 — Core controls ✅
 
 - [x] TBMText / TBMLabel / TBMPlaceholder / TBMFormattedText
       (`TBMFormattedNumber`/`TBMFormattedDate`) — landed in `tbmkit-core`
@@ -54,15 +54,17 @@ covered by at least one test — not just that a file with that name exists.
 - [x] TBMStepper (clamped −/+ control, optional leading label slot)
 - [x] TBMSegmentedControl (generic over any equatable type, animated
       sliding selection indicator)
-- [ ] TBMPicker
-- [ ] TBMWheelPicker
-- [ ] TBMDatePicker
-- [ ] TBMTimePicker
-- [ ] TBMDateTimePicker
-- [ ] TBMColorPicker
-- [ ] TBMMenu
-- [ ] TBMPullDownButton
-- [ ] TBMPopUpButton
+- [x] TBMPicker (compact/menu style, built on `TBMPopUpButton`)
+- [x] TBMWheelPicker (snapping `LazyColumn`, center-fade rows, real
+      `rememberSnapFlingBehavior` — not a recycled `NumberPicker` view)
+- [x] TBMDatePicker (three synced `TBMWheelPicker`s — month/day/year —
+      with real `java.time` day-of-month clamping across months/years)
+- [x] TBMTimePicker (hour/minute, plus AM/PM unless `is24Hour`)
+- [x] TBMDateTimePicker (composes the two above)
+- [x] TBMColorPicker (preset grid + live RGB `TBMSlider`s in a popup)
+- [x] TBMMenu (real `androidx.compose.ui.window.Popup`-based dropdown)
+- [x] TBMPullDownButton (icon-trigger variant of the same dropdown)
+- [x] TBMPopUpButton (persists the current selection in its own label)
 - [x] TBMEditButton
 - [x] TBMShareButton (launches the real `ACTION_SEND` chooser)
 - [x] TBMPasteButton (reads the real system clipboard)
@@ -70,12 +72,15 @@ covered by at least one test — not just that a file with that name exists.
 - [x] TBMTextField (`BasicTextField`-based, clear button, leading/trailing
       icon slots, real focus/keyboard handling)
 - [x] TBMSecureField (`PasswordVisualTransformation`, reveal toggle)
-- [ ] TBMTextEditor
-- [ ] TBMSearchBar
+- [x] TBMTextEditor (multiline `BasicTextField`)
+- [x] TBMSearchBar (capsule field, clear button, optional Cancel)
 - [x] TBMLabeledContent (in `tbmkit-inputs`)
-- [ ] TBMNumberField
-- [ ] TBMOTPField
-- [ ] TBMLinkText
+- [x] TBMNumberField (real input filtering + range clamping, not just a
+      numeric keyboard hint)
+- [x] TBMOTPField (one real, visually-hidden `BasicTextField` driving
+      segmented boxes — native keyboard/paste/SMS-autofill all work)
+- [x] TBMLinkText (inline clickable spans via `onTextLayout` hit-testing,
+      not the deprecated `ClickableText`)
 
 **Architecture note:** `TBMText`/`TBMLabel`/`TBMPlaceholder`/
 `TBMFormattedText` live in `tbmkit-core` (package `core.text`), not
@@ -90,9 +95,18 @@ container like `TBMButton` can tell the `TBMText` in its content slot what
 color to render in.
 
 Icon-dependent components (the text field clear button, the secure field
-reveal toggle) currently use plain Unicode glyphs as placeholders — there
-is no icon library yet (`TBMIcons` is Phase 6). Swap these for real icons
-once that module exists; see docs/limitations.md.
+reveal toggle, the search bar's magnifier, the pop-up button's caret) use
+plain Unicode glyphs as placeholders — there is no icon library yet
+(`TBMIcons` is Phase 6). Swap these for real icons once that module
+exists; see docs/limitations.md.
+
+`TBMMenu`, `TBMPullDownButton`, `TBMPopUpButton` and `TBMColorPicker`'s
+popup all build on `androidx.compose.ui.window.Popup` (pure Compose UI,
+not a Material dropdown) through one shared internal row-list surface,
+`TBMDropdownSurface`, so they look and behave identically. `TBMPicker`'s
+compact style and `TBMDatePicker`/`TBMTimePicker` are built on
+`TBMWheelPicker` and `TBMPopUpButton` rather than being separate
+implementations — real composition, not three copies of similar code.
 
 ## Phase 3 — Containers (not started)
 

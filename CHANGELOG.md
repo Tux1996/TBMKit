@@ -4,7 +4,7 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 2: Core controls (in progress)
+## [Unreleased] — Phase 2: Core controls ✅
 
 ### Added
 
@@ -21,32 +21,47 @@ a tagged release yet, so everything below is unreleased, in-progress work.
   tap-to-jump + drag-to-scrub, optional step quantization), `TBMStepper`,
   `TBMSegmentedControl` (generic, animated sliding indicator), `TBMLink`
   (real `ACTION_VIEW`), `TBMShareButton` (real `ACTION_SEND` chooser),
-  `TBMPasteButton` (real system clipboard read), `TBMEditButton`.
+  `TBMPasteButton` (real system clipboard read), `TBMEditButton`,
+  `TBMMenu`/`TBMPullDownButton` (real `Popup`-based dropdowns sharing one
+  `TBMDropdownSurface`), `TBMPopUpButton` (persists its selection),
+  `TBMPicker` (compact/menu style, built on `TBMPopUpButton`),
+  `TBMWheelPicker` (snapping `LazyColumn`, center-fade rows),
+  `TBMDatePicker`/`TBMTimePicker`/`TBMDateTimePicker` (built on
+  `TBMWheelPicker`, with real `java.time` day-of-month clamping),
+  `TBMColorPicker` (preset grid + live RGB `TBMSlider`s in a popup).
 - `tbmkit-inputs`: `TBMTextField` (`BasicTextField`-backed, clear button,
   icon slots), `TBMSecureField` (`PasswordVisualTransformation` + reveal
-  toggle), `TBMLabeledContent`.
-- A Phase 2 showcase screen (`Phase2ShowcaseScreen`, switched to via a
-  `TBMSegmentedControl` at the top of the showcase app) exercising every
-  component above with live state, verified on an emulator in both light
-  and dark mode: button styles, toggle on/off, segmented selection,
-  slider/range-slider drag, stepper clamping, text field focus/typing/
-  clear, and the real Android share sheet.
+  toggle), `TBMLabeledContent`, `TBMTextEditor` (multiline), `TBMSearchBar`
+  (capsule field + Cancel), `TBMNumberField` (real input filtering +
+  range clamping), `TBMOTPField` (one real, visually-hidden
+  `BasicTextField` driving segmented boxes — keyboard/paste/SMS-autofill
+  all work), `TBMLinkText` (inline clickable spans via `onTextLayout`
+  hit-testing, not the deprecated `ClickableText`).
+- Two showcase screens (`Phase2ShowcaseScreen`, `Phase2bShowcaseScreen`,
+  switched to via a `TBMSegmentedControl` at the top of the showcase app)
+  exercising every Phase 2 component with live state, verified on an
+  emulator in dark mode: button styles, toggle on/off, segmented
+  selection, slider/range-slider drag, stepper clamping, text field
+  focus/typing/clear, the real Android share sheet, menu/pop-up-button
+  popups opening and reporting their selection, the wheel picker
+  snapping on drag, the date/time pickers' three/two-wheel sync, the
+  color picker's preset-tap and live RGB sliders, the OTP field's real
+  keyboard-driven input, and the link text's tap-to-invoke hit-testing.
 - Unit tests: `TBMButtonVisualsTest` (every style resolves to the right
-  background/content colors) and `TBMSliderSteppingTest` (the slider's
+  background/content colors), `TBMSliderSteppingTest` (the slider's
   fraction-to-value quantization math, extracted to a plain testable
-  function, `tbmSliderFractionToValue`).
+  function, `tbmSliderFractionToValue`), `TBMTimePickerTest` (12-hour to
+  24-hour conversion).
 
 ### Notes
 
-- `TBMPicker`, `TBMWheelPicker`, `TBMDatePicker`/`TBMTimePicker`/
-  `TBMDateTimePicker`, `TBMColorPicker`, `TBMMenu`, `TBMPullDownButton`,
-  `TBMPopUpButton`, `TBMTextEditor`, `TBMSearchBar`, `TBMNumberField`,
-  `TBMOTPField` and `TBMLinkText` are the remaining Phase 2 items —
-  deferred to a follow-up session rather than shipped shallow; see
-  TASKS.md.
 - Icon-dependent interactions (the text field clear button, the secure
-  field reveal toggle) use plain Unicode glyphs pending `TBMIcons`
-  (Phase 6) — see docs/limitations.md.
+  field reveal toggle, the search bar magnifier, the pop-up button caret)
+  use plain Unicode glyphs pending `TBMIcons` (Phase 6) — see
+  docs/limitations.md.
+- `TBMWheelPicker`'s external-sync behavior (how it reconciles a caller
+  changing `selectedIndex` against an in-progress user drag) is a
+  documented, deliberate trade-off — see docs/limitations.md.
 
 ## [Unreleased] — Phase 1: Foundation
 
