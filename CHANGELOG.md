@@ -4,7 +4,32 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 7c: real Layouts tab (Smart Home + Notes)
+## [Unreleased] — Phase 7e: real Effects tab
+
+### Added
+
+- `TBMEffectsTabScreen`: a curated tour organized by the spec's own
+  bullet list — glass effects, background blur, refraction (noted as not
+  yet implemented), gradients, shadows, transparency, spring animations
+  & interactive transitions, haptic feedback — adapted from the
+  already-verified Phase 6 dev-harness screens under a real large-title
+  header.
+
+### Fixed
+
+- **Accessibility bug in `Modifier.tbmGlassEffect`** (affects every glass
+  surface in the library, not just this tab): its own KDoc promised the
+  Reduce-Transparency/no-container/pre-API-31 fallback degrades to an
+  "opaque tint fill," but the code reused `thickness.tintAlpha` (as low
+  as 0.15–0.45) for that fallback — the alpha meant to sit on top of a
+  blur, not stand alone, so the fallback stayed mostly see-through.
+  Found by building this tab's own live Reduce Transparency toggle and
+  comparing before/after screenshot crops pixel-by-pixel — they were
+  identical. Fixed in `tbmkit-effects/.../glass/TBMGlassEffect.kt`: the
+  no-blur path now uses a distinct near-opaque alpha (0.96) instead of
+  the blur-companion one.
+
+## Phase 7c: real Layouts tab (Smart Home + Notes)
 
 ### Added
 

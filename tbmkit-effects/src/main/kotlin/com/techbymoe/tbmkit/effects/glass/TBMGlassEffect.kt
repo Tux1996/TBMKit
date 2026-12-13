@@ -63,5 +63,16 @@ fun Modifier.tbmGlassEffect(
                 Modifier
             },
         )
-        .background(tint.copy(alpha = thickness.tintAlpha))
+        .background(
+            // When there's no real blur under this tint — no container,
+            // below API 31, or Reduce Transparency — `thickness.tintAlpha`
+            // (as low as 0.15 for UltraThin) is meant to sit *on top of* a
+            // blurred backdrop, not stand alone: reusing it here left a
+            // mostly-see-through surface standing in for what the KDoc
+            // above promises is an "opaque" fallback. Reduce Transparency
+            // exists so low-vision users get a solid, legible background
+            // instead of a hard-to-read translucent one, so this path
+            // needs its own near-opaque alpha, not the blur-companion one.
+            if (useRealBlur) tint.copy(alpha = thickness.tintAlpha) else tint.copy(alpha = 0.96f),
+        )
 }

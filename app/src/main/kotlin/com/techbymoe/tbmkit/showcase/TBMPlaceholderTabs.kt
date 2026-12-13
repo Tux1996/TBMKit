@@ -15,8 +15,8 @@ import com.techbymoe.tbmkit.navigation.bar.TBMLargeTitleNavigationBar
  * A placeholder for a Phase 7 tab not yet built in this same work session —
  * not a permanent stub, a mid-construction marker for a sub-part still to
  * come in this phase's own remaining commits (see TASKS.md's Phase 7
- * checklist for exactly which). `TBMComponentsTabScreen` and
- * `TBMLayoutsTabScreen` (each in their own sub-package) and
+ * checklist for exactly which). `TBMComponentsTabScreen`, `TBMLayoutsTabScreen`
+ * and `TBMEffectsTabScreen` (each in their own sub-package) and
  * `TBMSettingsTabScreen` are the real thing already.
  */
 @Composable
@@ -31,14 +31,6 @@ internal fun TBMPendingTabScreen(title: String, note: String) {
             TBMContentUnavailableView(title = "Coming soon", description = note)
         }
     }
-}
-
-@Composable
-fun TBMEffectsTabScreen() {
-    TBMPendingTabScreen(
-        title = "Effects",
-        note = "A curated tour of Phase 6's glass, blur, gradient and animation effects lands later in Phase 7.",
-    )
 }
 
 @Composable

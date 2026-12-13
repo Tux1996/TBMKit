@@ -392,8 +392,33 @@ font was at fault; nothing here needed fixing. See
         dashboard) are listed in a disabled "Coming soon" section rather
         than silently absent — same honesty-about-coverage practice as
         `TBMIcons`' own count.
-- [ ] Effects tab (currently a placeholder), Playground tab (live config →
-      generated Kotlin code; currently a placeholder)
+- [x] Effects tab: real (`TBMEffectsTabScreen`), a curated tour organized
+      by the spec's own bullet list — glass effects, background blur,
+      refraction (honestly noted as not yet implemented, not silently
+      skipped), gradients (all 4 brushes side by side), shadows (shadow /
+      gradient border / glow trio), transparency, spring animations &
+      interactive transitions, haptic feedback. Content is adapted from
+      the already-verified Phase 6 dev-harness screens, not rebuilt from
+      scratch, now under a real large-title header and grouped by what
+      each effect demonstrates.
+      **A real accessibility bug found building this, not before:** the
+      Transparency section's own live toggle (`LocalTBMReducedTransparency`)
+      showed no visible difference when flipped on — direct PIL crops of
+      the same region before/after were pixel-identical. Root cause:
+      `Modifier.tbmGlassEffect`'s KDoc promised the Reduce-Transparency
+      fallback degrades to an "opaque tint fill," but the code reused
+      `thickness.tintAlpha` (as low as 0.15 for UltraThin, 0.45 for
+      Regular) for that fallback too — the same low alpha meant to sit
+      *on top of* a blur, not stand alone. Reduce Transparency exists so
+      low-vision users get a solid, legible surface instead of a
+      translucent one, so a 45%-opaque tint over a colorful backdrop
+      defeated the feature's whole point. Fixed in
+      `tbmkit-effects/.../glass/TBMGlassEffect.kt`: the no-blur fallback
+      path (no container, below API 31, or Reduce Transparency) now uses
+      a distinct near-opaque alpha (0.96) instead of reusing the
+      blur-companion one. Re-verified on-device: the same crop comparison
+      now shows a genuinely solid card. This affects every glass surface
+      in the library, not just this demo.
 - [ ] Real TechByMoe branding + app icon — Phase 1's placeholder launcher
       icon is unchanged; a real designed icon asset is outside what this
       session can produce (no image-generation tool), tracked honestly
