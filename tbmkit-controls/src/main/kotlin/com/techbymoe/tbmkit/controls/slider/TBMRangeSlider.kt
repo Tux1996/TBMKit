@@ -2,7 +2,9 @@ package com.techbymoe.tbmkit.controls.slider
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,7 +26,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -71,38 +72,41 @@ fun TBMRangeSlider(
 
     var draggingLow by remember { mutableStateOf<Boolean?>(null) }
 
+    // Orientation-constrained `draggable`, not a raw `detectDragGestures` —
+    // see TBMSlider's own fix for why a direction-agnostic drag detector
+    // swallows a vertical scroll gesture that merely starts on the slider,
+    // breaking scrolling on any screen that stacks sliders in a list.
+    val draggableState = rememberDraggableState { deltaPx ->
+        if (trackWidthPx > 0f) {
+            val deltaFraction = deltaPx / trackWidthPx
+            if (draggingLow == true) {
+                onValueChange(fractionToValue(lowFraction + deltaFraction).coerceAtMost(highValue), highValue)
+            } else {
+                onValueChange(lowValue, fractionToValue(highFraction + deltaFraction).coerceAtLeast(lowValue))
+            }
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(ThumbDiameter)
             .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
             .onSizeChanged { trackWidthPx = it.width.toFloat() }
-            .pointerInput(enabled, trackWidthPx, valueRange) {
-                if (!enabled) return@pointerInput
-                detectDragGestures(
-                    onDragStart = { start ->
-                        val lowPx = lowFraction * trackWidthPx
-                        val highPx = highFraction * trackWidthPx
-                        draggingLow = abs(start.x - lowPx) <= abs(start.x - highPx)
-                    },
-                    onDragEnd = {
-                        draggingLow = null
-                        onValueChangeFinished?.invoke()
-                    },
-                    onDragCancel = {
-                        draggingLow = null
-                        onValueChangeFinished?.invoke()
-                    },
-                ) { change, _ ->
-                    change.consume()
-                    val f = change.position.x / trackWidthPx
-                    if (draggingLow == true) {
-                        onValueChange(fractionToValue(f).coerceAtMost(highValue), highValue)
-                    } else {
-                        onValueChange(lowValue, fractionToValue(f).coerceAtLeast(lowValue))
-                    }
-                }
-            }
+            .draggable(
+                state = draggableState,
+                orientation = Orientation.Horizontal,
+                enabled = enabled,
+                onDragStarted = { startedPosition ->
+                    val lowPx = lowFraction * trackWidthPx
+                    val highPx = highFraction * trackWidthPx
+                    draggingLow = abs(startedPosition.x - lowPx) <= abs(startedPosition.x - highPx)
+                },
+                onDragStopped = {
+                    draggingLow = null
+                    onValueChangeFinished?.invoke()
+                },
+            )
             .tbmSemantics(role = Role.Button, enabled = enabled),
         contentAlignment = Alignment.CenterStart,
     ) {

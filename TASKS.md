@@ -419,6 +419,43 @@ font was at fault; nothing here needed fixing. See
       blur-companion one. Re-verified on-device: the same crop comparison
       now shows a genuinely solid card. This affects every glass surface
       in the library, not just this demo.
+- [x] Playground tab: real (`TBMPlaygroundTabScreen`), a live property
+      panel over a genuine preview, generating real, copyable Kotlin code
+      from the current configuration rather than a static sample. Covers
+      every property the spec lists — width, height, corner radius,
+      padding, font size, font weight, color, opacity, shadow, glass
+      thickness, animation duration, spring stiffness, damping, component
+      style (Card / Button / Glass Card) — with an "Animate" button that
+      runs a real spring/tween animation using the current stiffness,
+      damping and duration values, not just a static demo. Glass thickness
+      is intentionally not exposed as a separate free-standing "blur
+      radius" number, since the library ties blur radius to a thickness
+      level (`TBMMaterialThickness`) — the panel says so honestly rather
+      than faking an independent slider. Verified on-device: dragged the
+      Width slider and watched the live preview widen in real time, and
+      confirmed Copy Code genuinely writes the full generated snippet to
+      the clipboard (Android's own clipboard-preview popup confirmed it).
+      **A real, broadly-impactful bug found building this, not demoed
+      away:** `TBMSlider` (and `TBMRangeSlider`) used a raw,
+      direction-agnostic `detectDragGestures` for their thumb drag, which
+      consumes *every* pointer gesture starting anywhere on the slider's
+      full-width hit area — including a vertical scroll attempt from a
+      parent list. Confirmed on-device: swiping vertically starting
+      directly on a slider's track did nothing (the list didn't scroll,
+      the slider's value didn't change either) before the fix, and
+      correctly scrolled the list afterward with the slider's value
+      genuinely unchanged. This broke scrolling on any screen that stacks
+      several sliders in a scrollable column — exactly what this tab
+      does, and what any consumer app's own settings/config screen
+      reasonably might too. Fixed in both components by switching to
+      Compose Foundation's own orientation-aware `Modifier.draggable(...,
+      orientation = Orientation.Horizontal)`, which lets Compose's
+      standard touch-slop arbitration decide whether a gesture is a
+      horizontal drag (claimed by the slider) or a vertical scroll
+      (passed to the ancestor scrollable) — the same mechanism a real
+      Android or SwiftUI slider relies on. `TBMRangeSlider`'s
+      closest-thumb-on-touch-down logic was preserved via `draggable`'s
+      own `onDragStarted(startedPosition)` callback.
 - [ ] Real TechByMoe branding + app icon — Phase 1's placeholder launcher
       icon is unchanged; a real designed icon asset is outside what this
       session can produce (no image-generation tool), tracked honestly

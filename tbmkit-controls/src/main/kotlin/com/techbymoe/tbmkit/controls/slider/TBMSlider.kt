@@ -2,8 +2,10 @@ package com.techbymoe.tbmkit.controls.slider
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -68,6 +70,19 @@ fun TBMSlider(
 
     fun fractionToValue(f: Float): Float = tbmSliderFractionToValue(f, valueRange, steps)
 
+    // A horizontal-only `draggable` (not a raw, direction-agnostic
+    // `detectDragGestures`) so Compose's own touch-slop arbitration can
+    // tell a deliberate drag of the thumb apart from a vertical scroll
+    // gesture that merely starts on top of the slider — otherwise this
+    // slider swallows every scroll attempt that begins over its full-width
+    // hit area, which is fatal for any screen that stacks several sliders
+    // inside a scrollable list (found building Phase 7f's Playground tab).
+    val draggableState = rememberDraggableState { deltaPx ->
+        if (trackWidthPx > 0f) {
+            onValueChange(fractionToValue(fraction + deltaPx / trackWidthPx))
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -83,16 +98,12 @@ fun TBMSlider(
                     },
                 )
             }
-            .pointerInput(enabled, trackWidthPx, valueRange, steps) {
-                if (!enabled) return@pointerInput
-                detectDragGestures(
-                    onDragEnd = { onValueChangeFinished?.invoke() },
-                    onDragCancel = { onValueChangeFinished?.invoke() },
-                ) { change, _ ->
-                    change.consume()
-                    onValueChange(fractionToValue(change.position.x / trackWidthPx))
-                }
-            }
+            .draggable(
+                state = draggableState,
+                orientation = Orientation.Horizontal,
+                enabled = enabled,
+                onDragStopped = { onValueChangeFinished?.invoke() },
+            )
             .tbmSemantics(
                 role = Role.Button,
                 stateDescription = "${(fraction * 100).roundToInt()}%",

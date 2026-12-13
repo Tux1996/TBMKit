@@ -4,7 +4,38 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 7e: real Effects tab
+## [Unreleased] — Phase 7f: real Playground tab; fix slider nested-scroll bug
+
+### Added
+
+- `TBMPlaygroundTabScreen`: a live property panel over a genuine preview,
+  generating real, copyable Kotlin code from the current configuration.
+  Covers every property the spec lists (width, height, corner radius,
+  padding, font size, font weight, color, opacity, shadow, glass
+  thickness, animation duration, spring stiffness, damping, component
+  style), with a real spring/tween-driven "Animate" button, not a static
+  demo. This was also the last Phase 7 tab, so the app's dev-only
+  "placeholder" scaffolding (`TBMPendingTabScreen`) is now unused and has
+  been removed entirely — every tab is real.
+
+### Fixed
+
+- **`TBMSlider` and `TBMRangeSlider` broke scrolling in any list that
+  stacks them**: both used a raw, direction-agnostic `detectDragGestures`
+  for their thumb drag, which consumes *every* pointer gesture starting
+  on the slider's full-width hit area — including a vertical scroll
+  attempt from a parent list. Found by building this tab (which stacks
+  ~10 sliders in a scrollable column) and testing a vertical swipe that
+  starts directly on a slider's track: before the fix, nothing happened;
+  after, the list scrolled correctly and the slider's own value stayed
+  unchanged. Fixed in both components with Compose Foundation's own
+  orientation-aware `Modifier.draggable(..., orientation =
+  Orientation.Horizontal)`, letting Compose's standard touch-slop
+  arbitration tell a horizontal drag from a vertical scroll —
+  `TBMRangeSlider`'s closest-thumb-on-touch-down logic preserved via
+  `draggable`'s `onDragStarted(startedPosition)` callback.
+
+## Phase 7e: real Effects tab
 
 ### Added
 

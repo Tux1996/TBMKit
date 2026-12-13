@@ -11,6 +11,7 @@ import com.techbymoe.tbmkit.core.theme.TBMTheme
 import com.techbymoe.tbmkit.showcase.components.TBMComponentsTabScreen
 import com.techbymoe.tbmkit.showcase.effects.TBMEffectsTabScreen
 import com.techbymoe.tbmkit.showcase.layouts.TBMLayoutsTabScreen
+import com.techbymoe.tbmkit.showcase.playground.TBMPlaygroundTabScreen
 import com.techbymoe.tbmkit.icons.TBMIcon
 import com.techbymoe.tbmkit.icons.TBMIcons
 import com.techbymoe.tbmkit.navigation.tab.TBMTabItem
