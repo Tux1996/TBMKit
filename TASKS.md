@@ -184,12 +184,49 @@ position, for instance) silently reset on every pop — confirmed fixed by
 scrolling the root screen, pushing a detail screen, popping back, and
 watching the scroll position hold.
 
-## Phase 5 — Presentation (not started)
+## Phase 5 — Presentation ✅
 
-- [ ] TBMAlert / TBMConfirmationDialog / TBMActionSheet
-- [ ] TBMSheet / TBMBottomSheet / TBMFullScreenCover / TBMPopover
-- [ ] TBMContextMenu / TBMToast / TBMBanner
-- [ ] TBMPresentationDetents / TBMPresentationDragIndicator
+- [x] TBMAlert / TBMConfirmationDialog / TBMActionSheet (`Dialog`-based;
+      `TBMConfirmationDialog` delegates straight to `TBMActionSheet` since
+      the two have identical visual structure)
+- [x] TBMSheet / TBMBottomSheet / TBMFullScreenCover / TBMPopover
+- [x] TBMContextMenu / TBMToastHost / TBMBanner
+- [x] TBMPresentationDetent (Medium / Large / Fraction) /
+      TBMPresentationDragIndicator
+
+**Architecture note:** `tbmkit-presentation` depends on `tbmkit-containers`
+(for `TBMDivider`) and `tbmkit-controls` (for `TBMDropdownSurface`/
+`TBMMenuItem`, reused by `TBMContextMenu`), both as `implementation`. This
+required making `TBMDropdownSurface` (previously `internal`) public in
+`tbmkit-controls`, documented in its KDoc as shared across modules.
+
+**`TBMSheet` — the highest-risk component this phase**, built from scratch
+with `Animatable<Float>` driving its height fraction, `BoxWithConstraints`
+for real pixel dimensions, and `detectVerticalDragGestures` for the drag
+handle: dragging resizes it live, releasing snaps to the nearest detent
+(`spring`-animated), and dragging past the smallest detent triggers
+dismiss. Entrance/exit are awaited (`animateTo` completes before the
+`Dialog` is actually removed), so dismissal animates out instead of
+vanishing. Verified interactively on-device: dragged from Medium up to
+Large and watched it snap, then dragged past the bottom threshold and
+watched it animate closed cleanly back to the underlying screen — not just
+screenshotted at rest.
+
+**Also verified interactively, not just visually:** the alert's and action
+sheet's button callbacks actually fire (`Last action:` label updated on
+tap); the full-screen cover's slide/fade entrance and its Dismiss button;
+the popover's anchored position and tap-outside dismissal; the context
+menu's long-press trigger positioning the dropdown at the touch point and
+its Copy/Delete callbacks firing; the toast's entrance, auto-dismiss after
+its duration, and that showing one correctly cancels/replaces the
+`TBMSheet` interaction sequence around it; and the banner's dismiss button
+actually removing it and collapsing the layout.
+
+The `TBMSheet`'s top corners use a local `RoundedCornerShape(topStart=20.dp,
+topEnd=20.dp)` constant rather than a theme token, since no "uneven rounded
+rectangle" shape primitive exists yet — that's Phase 6's
+`TBMUnevenRoundedRectangle`. Tracked in docs/limitations.md, not just a
+code comment.
 
 ## Phase 6 — Graphics engine (not started)
 

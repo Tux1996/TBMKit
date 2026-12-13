@@ -27,11 +27,12 @@ import com.techbymoe.tbmkit.core.theme.TBMTheme
 
 /**
  * The card-shaped row list every TBMKit dropdown popup (menu, pull-down
- * button, pop-up button) renders inside an `androidx.compose.ui.window.Popup`
- * — one shared surface so they look and behave identically.
+ * button, pop-up button, and `tbmkit-presentation`'s `TBMContextMenu`)
+ * renders inside an `androidx.compose.ui.window.Popup` — one shared
+ * surface so they look and behave identically.
  */
 @Composable
-internal fun TBMDropdownSurface(items: List<TBMMenuItem>, onItemClick: (TBMMenuItem) -> Unit) {
+fun TBMDropdownSurface(items: List<TBMMenuItem>, onItemClick: (TBMMenuItem) -> Unit) {
     val colors = TBMTheme.colors
     Column(
         modifier = Modifier

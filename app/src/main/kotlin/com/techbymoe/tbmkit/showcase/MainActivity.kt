@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,9 +38,8 @@ import com.techbymoe.tbmkit.core.theme.TBMAppearance
 import com.techbymoe.tbmkit.core.theme.TBMDesignStyle
 import com.techbymoe.tbmkit.core.theme.TBMTheme
 import com.techbymoe.tbmkit.core.typography.TBMTypography
-import com.techbymoe.tbmkit.controls.segmented.TBMSegmentedControl
 
-private enum class ShowcasePhase { Phase1, Phase2, Phase2b, Phase3, Phase4, Phase4b }
+private enum class ShowcasePhase { Phase1, Phase2, Phase2b, Phase3, Phase4, Phase4b, Phase5 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
 private fun ShowcaseRoot() {
     val colors = TBMTheme.colors
     val spacing = TBMTheme.spacing
-    var phase by remember { mutableStateOf(ShowcasePhase.Phase4) }
+    var phase by remember { mutableStateOf(ShowcasePhase.Phase5) }
 
     Box(
         modifier = Modifier
@@ -66,23 +66,29 @@ private fun ShowcaseRoot() {
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
-            TBMSegmentedControl(
-                items = ShowcasePhase.entries.toList(),
-                selected = phase,
-                onSelectedChange = { phase = it },
-                modifier = Modifier.padding(horizontal = spacing.lg, vertical = spacing.sm),
-            ) { item ->
-                TBMText(
-                    text = when (item) {
-                        ShowcasePhase.Phase1 -> "Phase 1"
-                        ShowcasePhase.Phase2 -> "Phase 2"
-                        ShowcasePhase.Phase2b -> "Phase 2b"
-                        ShowcasePhase.Phase3 -> "Phase 3"
-                        ShowcasePhase.Phase4 -> "Phase 4"
-                        ShowcasePhase.Phase4b -> "Phase 4b"
-                    },
-                    style = TBMTheme.typography.footnote,
-                )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = spacing.lg, vertical = spacing.sm),
+                horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+            ) {
+                ShowcasePhase.entries.forEach { item ->
+                    PhaseChip(
+                        label = when (item) {
+                            ShowcasePhase.Phase1 -> "Phase 1"
+                            ShowcasePhase.Phase2 -> "Phase 2"
+                            ShowcasePhase.Phase2b -> "Phase 2b"
+                            ShowcasePhase.Phase3 -> "Phase 3"
+                            ShowcasePhase.Phase4 -> "Phase 4"
+                            ShowcasePhase.Phase4b -> "Phase 4b"
+                            ShowcasePhase.Phase5 -> "Phase 5"
+                        },
+                        selected = item == phase,
+                        colors = colors,
+                        onClick = { phase = item },
+                    )
+                }
             }
             when (phase) {
                 ShowcasePhase.Phase1 -> Phase1ShowcaseScreen()
@@ -91,6 +97,7 @@ private fun ShowcaseRoot() {
                 ShowcasePhase.Phase3 -> Phase3ShowcaseScreen()
                 ShowcasePhase.Phase4 -> Phase4ShowcaseScreen()
                 ShowcasePhase.Phase4b -> Phase4bShowcaseScreen()
+                ShowcasePhase.Phase5 -> Phase5ShowcaseScreen()
             }
         }
     }
@@ -170,6 +177,38 @@ private fun Phase1ShowcaseScreen() {
                 )
             }
         }
+    }
+}
+
+/**
+ * Dev-only phase switcher chip. Deliberately not `TBMSegmentedControl`:
+ * that component renders equal-width segments sized to fill its container,
+ * which is correct for its real use (2-5 short options, as in Phase 2's
+ * showcase) but overlapped and wrapped once this list grew to 7 "Phase Nb"
+ * labels squeezed into 1/7 of the screen each. A horizontally scrolling
+ * row of intrinsically-sized chips scales to any number of phases instead.
+ */
+@Composable
+private fun PhaseChip(
+    label: String,
+    selected: Boolean,
+    colors: TBMColorScheme,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .background(
+                if (selected) colors.accent else colors.systemFill,
+                TBMContinuousRoundedCornerShape(8.dp),
+            )
+            .tbmPressable(contentDescription = label, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    ) {
+        TBMText(
+            text = label,
+            style = TBMTheme.typography.footnote,
+            color = if (selected) androidx.compose.ui.graphics.Color.White else androidx.compose.ui.graphics.Color.Unspecified,
+        )
     }
 }
 

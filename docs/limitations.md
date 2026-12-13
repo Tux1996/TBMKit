@@ -136,6 +136,20 @@ before being treated as a bug.
   the real `NavigationSplitView` leaves that to its bound selection rather
   than managing a back stack itself.
 
+## Presentation (Phase 5)
+
+- **`TBMSheet`'s top corners use a local `RoundedCornerShape` constant,**
+  not a theme shape token — TBMKit has no "uneven rounded rectangle"
+  primitive yet (rounding only the top two corners), so this is
+  component-local chrome pending Phase 6's `TBMUnevenRoundedRectangle`.
+- **`TBMPopover` and `TBMContextMenu` use a flat background, not a real
+  blur**, the same backdrop-sampling gap noted for `TBMFloatingTabBar`
+  above — real blur is Phase 6 (`tbmkit-effects`).
+- **`TBMToastHostState` serializes toasts with a `Mutex`,** so a second
+  `show()` call waits for the first toast's full duration to elapse before
+  it appears, rather than replacing it immediately or stacking them. This
+  matches a single-slot iOS-style toast, not a notification queue.
+
 ## Minimum touch target
 
 - iOS's HIG minimum is 44pt; Android's accessibility guidance calls for

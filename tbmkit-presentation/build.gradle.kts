@@ -39,6 +39,8 @@ kotlin {
 
 dependencies {
     api(project(":tbmkit-core"))
+    implementation(project(":tbmkit-containers"))
+    implementation(project(":tbmkit-controls"))
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.ext.junit)

@@ -4,6 +4,40 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Phase 5: Presentation ✅
+
+### Added
+
+- `tbmkit-presentation`: `TBMAlert`/`TBMActionSheet`/`TBMConfirmationDialog`
+  (`Dialog`-based; Confirmation delegates to ActionSheet), `TBMSheet`/
+  `TBMBottomSheet` (real drag-to-resize between detents via
+  `Animatable<Float>` + `detectVerticalDragGestures`, snap-on-release,
+  drag-past-smallest-detent dismiss, awaited enter/exit animation so
+  dismissal animates out rather than vanishing), `TBMFullScreenCover`
+  (animated slide+fade `Dialog`), `TBMPopover` (anchored `Popup`),
+  `TBMContextMenu` (long-press-triggered, reuses `TBMDropdownSurface`),
+  `TBMToastHostState`/`TBMToastHost` (serialized via `Mutex` so a second
+  `show()` waits its turn), `TBMBanner`, `TBMPresentationDetent`
+  (Medium/Large/Fraction), `TBMPresentationDragIndicator`.
+- Made `TBMDropdownSurface` (`tbmkit-controls`) public so
+  `TBMContextMenu` could reuse it instead of duplicating its layout.
+- `Phase5ShowcaseScreen`, verified interactively on an emulator: triggered
+  every alert/action-sheet/sheet/cover/popover/toast/context-menu/banner,
+  confirmed each one's callback actually fires (not just that it opens),
+  dragged the sheet between its Medium and Large detents and past its
+  dismiss threshold, long-pressed the context menu at an arbitrary point
+  and confirmed the dropdown anchors there, and watched the toast
+  auto-dismiss on its own timer.
+
+### Notes
+
+- `TBMSheet`'s top corners use a local `RoundedCornerShape` constant
+  rather than a shape token — no "uneven rounded rectangle" primitive
+  exists yet (that's Phase 6's `TBMUnevenRoundedRectangle`). See
+  docs/limitations.md.
+- `TBMRefreshControl` and `TBMReorderableList` (Phase 3) remain the only
+  deferred items from earlier phases.
+
 ## [Unreleased] — Phase 4: Navigation ✅
 
 ### Added
