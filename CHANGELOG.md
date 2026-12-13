@@ -4,6 +4,75 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Phase 6: Graphics engine ✅ (mostly complete)
+
+### Added
+
+- `tbmkit-graphics`: shape views (TBMRectangle/RoundedRectangle/
+  UnevenRoundedRectangle/Circle/Ellipse/Capsule), TBMCanvas/TBMPath,
+  gradient brushes (Linear/Radial/Angular, custom `ShaderBrush`s so
+  fractional `TBMUnitPoint`s resolve against real draw size, not
+  Compose's pixel-fixed defaults), TBMMeshGradient (bilinear-interpolated
+  control-point grid, no Compose built-in exists for this), TBMImage/
+  TBMSymbol, and TBMAsyncImage (real network loading via
+  HttpURLConnection + coroutines + an in-memory LruCache — no
+  third-party image-loading dependency)
+- `tbmkit-core`: TBMUnevenRoundedCornerShape, a per-corner continuous
+  (superellipse) rounding shape, with full Robolectric test coverage
+- `tbmkit-effects`: TBMGlassContainer/TBMGlassEffect (real backdrop blur
+  via Compose UI 1.7's GraphicsLayer capture, not a foreground blur
+  standing in for it), TBMFrostedGlass/TBMGlassButton/TBMGlassCard/
+  TBMGlassTabBar/TBMGlassToolbar, TBMMaterialThickness, TBMShadow/
+  TBMGradientBorder, TBMGlow (real BlurMaskFilter, API 1+), TBMNoiseOverlay
+  (procedural tiled grain), TBMVibrancy (real ColorMatrixColorFilter +
+  saveLayer saturation boost), TBMReflection (flipped GraphicsLayer +
+  BlendMode.DstIn fade mask)
+- `tbmkit-animations`: TBMAnimation (named spring/easing specs),
+  TBMTransition (fade/scale/slide/move/expandCollapse), TBMBlurFade,
+  TBMMatchedGeometryLayout (Compose Animation's own experimental
+  SharedTransitionLayout), TBMHaptics (real VibrationEffect
+  amplitude/duration control across selection/light/medium/heavy/soft/
+  rigid/success/warning/error)
+- `tbmkit-indicators`: TBMLinearProgress/TBMCircularProgress/
+  TBMProgressView/TBMSpinner/TBMActivityIndicator, TBMGauge/
+  TBMCircularGauge/TBMLinearGauge, TBMBadge/TBMDotBadge,
+  TBMPageIndicator, TBMSkeleton (real animated shimmer), TBMStatusIndicator
+- `tbmkit-icons`: TBMIcon rendering pipeline (TBMIconWeight,
+  outline/filled variants) plus 81 real vector icons across all 16
+  required categories — not the full 150+ target yet, tracked honestly
+  in TASKS.md
+
+### Fixed
+
+- A native SIGSEGV the instant a glass surface rendered: glass surfaces
+  living inside the content being captured as the backdrop re-entered
+  their own ancestor layer's recording. Fixed by making backdrop and
+  content strictly separate TBMGlassContainer slots.
+- A visible full-screen content duplication from recording the same
+  backdrop into two separate GraphicsLayers (one always blurred, one not)
+  once each per frame. Fixed by using one shared layer whose renderEffect
+  toggles around each individual draw call instead.
+- A missing-permission crash: Vibrator.vibrate throws SecurityException
+  without android.permission.VIBRATE, which Android (unlike iOS) requires
+  explicitly. Fixed by declaring the permission in tbmkit-animations' own
+  manifest (merged automatically into consuming apps) and by catching the
+  exception defensively in TBMHaptics.perform.
+- TBMMeshGradient's cloud icons (CloudUpload/CloudDownload) originally drew
+  three separately-stroked overlapping circles, which rendered as an
+  illegible tangle rather than a cloud silhouette — fixed by tracing one
+  continuous outline path instead.
+
+### Notes
+
+- A long "duplicate text rendering bug" investigation during this phase
+  turned out to be a false alarm — an artifact of the image-viewer tool,
+  not present in any actual screenshot file. No code or font was at fault.
+- TBMRefraction wasn't built this phase (a convincing from-scratch optical
+  effect is substantially harder than the others). TBMFloatingTabBar/
+  TBMToolbar (Phase 4) and TBMPopover/TBMContextMenu (Phase 5) still use
+  the earlier flat-tint approximation rather than this phase's real glass
+  mechanism — wiring them together is a real follow-up, not forgotten.
+
 ## [Unreleased] — Phase 5: Presentation ✅
 
 ### Added

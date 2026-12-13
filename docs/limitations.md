@@ -172,12 +172,14 @@ before being treated as a bug.
   outline — most real uses (buttons, cards) are rounded rects, and
   rasterizing an arbitrary `Outline` into the blur mask wasn't warranted
   this pass.
-- **`TBMHaptics` needs the host app to declare
-  `android.permission.VIBRATE`** in its own manifest — unlike iOS, where
-  haptics need no permission at all. `TBMHaptics.perform` catches the
-  resulting `SecurityException` if that's missing (so a forgotten
-  permission degrades to "no haptics" rather than crashing the app), but
-  it can't grant the permission on the consuming app's behalf.
+- **`TBMHaptics` needs `android.permission.VIBRATE`** — unlike iOS, where
+  haptics need no permission at all. `tbmkit-animations` declares it in its
+  own manifest, which Gradle's manifest merger adds to any consuming app
+  automatically, so in practice a dependent app doesn't need to remember
+  this itself; `TBMHaptics.perform` also catches the resulting
+  `SecurityException` as a last-resort guard (e.g. if a consumer's own
+  manifest explicitly removes the permission via `tools:node="remove"`),
+  so haptics degrade to a no-op rather than crashing the app.
 - **`TBMMatchedGeometryLayout`/`Modifier.tbmMatchedGeometry`** are thin
   wrappers over Compose Animation's own `@ExperimentalSharedTransitionApi`
   (`SharedTransitionLayout`/`Modifier.sharedElement`) rather than a
@@ -185,6 +187,17 @@ before being treated as a bug.
   API already is the real mechanism SwiftUI's `matchedGeometryEffect` is,
   on Android's side. Being experimental upstream, its API surface may
   change in a future Compose release.
+- **`TBMIcons` has 81 real icons across all 16 required categories, not
+  the spec's 150+ target.** Every icon present genuinely renders (verified
+  on-device, not just compiled); several categories just have fewer
+  entries (3-6) than a deep icon set would. Adding more is purely
+  additive — a new `TBMIconDrawer` val in an existing category object, or
+  a new category object referenced from `TBMIcons` — and doesn't touch
+  `TBMIcon`'s rendering pipeline.
+- **`TBMRefraction` (optical lensing/displacement) wasn't built.** A
+  convincing from-scratch refraction effect is substantially harder than
+  this phase's other visual effects; `TBMGlow`/`TBMGradientBorder` cover
+  the simpler "frosted edge highlight" look in the meantime.
 
 ## Minimum touch target
 

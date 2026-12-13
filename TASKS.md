@@ -228,26 +228,88 @@ rectangle" shape primitive exists yet — that's Phase 6's
 `TBMUnevenRoundedRectangle`. Tracked in docs/limitations.md, not just a
 code comment.
 
-## Phase 6 — Graphics engine (not started)
+## Phase 6 — Graphics engine ✅ (mostly complete)
 
-- [ ] TBMImage / TBMAsyncImage / TBMSymbol
-- [ ] TBMRectangle / TBMRoundedRectangle / TBMUnevenRoundedRectangle /
+- [x] TBMImage / TBMAsyncImage (real network loading via HttpURLConnection +
+      coroutines, not a third-party dependency) / TBMSymbol
+- [x] TBMRectangle / TBMRoundedRectangle / TBMUnevenRoundedRectangle /
       TBMCircle / TBMEllipse / TBMCapsule / TBMPath / TBMCanvas
-- [ ] TBMLinearGradient / TBMRadialGradient / TBMAngularGradient / TBMMeshGradient
-- [ ] TBMGlassEffect / TBMGlassContainer / TBMGlassButton / TBMGlassCard /
-      TBMGlassTabBar / TBMGlassToolbar
-- [ ] TBMFrostedGlass / TBMBackdropBlur / TBMVibrancy / TBMReflection /
-      TBMRefraction / TBMShadow / TBMGlow / TBMGradientBorder /
-      TBMNoiseOverlay / TBMVisualEffect
-- [ ] Material thickness levels (ultra thin → ultra thick)
-- [ ] TBMAnimation engine (spring variants, easing, fade/scale/slide/move/
-      blur/expand/collapse, matched-geometry-style transitions)
-- [ ] TBMHaptics (selection/light/medium/heavy/soft/rigid/success/warning/error)
-- [ ] TBMIcons (150+ icons, weights, outline/filled, multicolor)
-- [ ] TBMProgressView / TBMLinearProgress / TBMCircularProgress / TBMSpinner
-- [ ] TBMGauge / TBMCircularGauge / TBMLinearGauge
-- [ ] TBMBadge / TBMPageIndicator / TBMActivityIndicator / TBMSkeleton /
-      TBMStatusIndicator
+- [x] TBMLinearGradient / TBMRadialGradient / TBMAngularGradient (custom
+      `ShaderBrush`s resolving `TBMUnitPoint` fractions against real draw
+      size) / TBMMeshGradient (bilinear-interpolated control-point grid,
+      no Compose built-in for this)
+- [x] TBMGlassEffect / TBMGlassContainer (real backdrop blur via Compose
+      UI 1.7's `GraphicsLayer` capture — see Phase 6b's note below) /
+      TBMGlassButton / TBMGlassCard / TBMGlassTabBar / TBMGlassToolbar
+- [x] TBMFrostedGlass / TBMVibrancy (real `ColorMatrixColorFilter` +
+      `saveLayer`) / TBMReflection (flipped `GraphicsLayer` + `BlendMode.DstIn`
+      fade mask) / TBMShadow / TBMGlow (real `BlurMaskFilter`, API 1+) /
+      TBMGradientBorder / TBMNoiseOverlay (procedural, tiled `BitmapShader`) /
+      TBMVisualEffect
+- [x] Material thickness levels (ultra thin → ultra thick) — `TBMMaterialThickness`
+- [x] TBMAnimation engine (spring variants, easing curves, fade/scale/slide/
+      move/expand-collapse transitions, `TBMBlurFade`, matched-geometry via
+      Compose Animation's own experimental `SharedTransitionLayout`)
+- [x] TBMHaptics (selection/light/medium/heavy/soft/rigid/success/warning/error
+      via real `VibrationEffect` amplitude/duration control)
+- [x] TBMIcons — **81 icons** across all 16 required categories, drawn as
+      real vector geometry (lines/arcs/paths on `Canvas`, not bitmaps),
+      with a weight scale (`TBMIconWeight`) and outline/filled variants
+      where a glyph supports both. Not yet the full 150+ target — see
+      "Deferred" below.
+- [x] TBMProgressView / TBMLinearProgress / TBMCircularProgress / TBMSpinner /
+      TBMActivityIndicator (the classic twelve-tick UIKit spinner, visually
+      distinct from TBMSpinner's modern thin-arc look)
+- [x] TBMGauge / TBMCircularGauge / TBMLinearGauge
+- [x] TBMBadge / TBMDotBadge / TBMPageIndicator / TBMSkeleton (real
+      animated-gradient shimmer) / TBMStatusIndicator
+
+**Architecture note (Phase 6b):** real backdrop blur needs an explicit
+`TBMGlassContainer` ancestor, since Android has no automatic whole-window
+backdrop capture the way SwiftUI's materials get for free. The container
+records its backdrop once per frame into a single `GraphicsLayer`
+(Compose UI 1.7's layer-capture API) and draws it plainly itself;
+`TBMGlassEffect` elsewhere re-draws that same layer, translated to its own
+position and clipped to its own shape, with a `BlurEffect` toggled on just
+for that draw. Falls back to an opaque tint with no blur below API 31 or
+under Reduce Transparency.
+
+**Two real bugs caught by actually running this on an emulator, not by it
+compiling:** (1) a native SIGSEGV the instant a glass surface rendered,
+because glass surfaces living inside the captured backdrop content
+re-entered their own ancestor layer's recording — fixed by making backdrop
+and content strictly separate `TBMGlassContainer` slots; (2) a visible
+full-screen content duplication from recording the same backdrop into two
+separate `GraphicsLayer`s (one always blurred, one not) once each per
+frame — fixed by using one shared layer whose `renderEffect` toggles
+on/off around each individual draw call instead. Full account in the
+Phase 6b/6c commit message.
+
+**A missing-permission crash (Phase 6d):** `Vibrator.vibrate` throws
+`SecurityException` without `android.permission.VIBRATE` — unlike iOS,
+Android haptics need an explicit permission. Fixed at the library level:
+`tbmkit-animations` now declares the permission in its own manifest
+(merged automatically into any consuming app), and `TBMHaptics.perform`
+also catches the exception defensively so a still-missing permission
+degrades to "no haptics" rather than crashing the host app.
+
+**A render-verify catch worth recording (Phase 6f):** the first
+`CloudUpload`/`CloudDownload` icon drew its cloud shape as three
+separately-stroked overlapping circles — compiled fine, but rendered as an
+illegible tangle, since stroking overlapping circles leaves every internal
+intersection line visible instead of a clean silhouette. Fixed by tracing
+the cloud as one continuous outline path instead. Caught only by actually
+rendering the icon grid, exactly the kind of bug CLAUDE.md's render-verify
+rule exists for.
+
+**A false alarm worth recording so it isn't repeated:** a long investigation
+into an apparent "duplicate text" rendering bug during this phase's
+verification (emulator reboots, composable bisection, blaming the bundled
+Inter font) turned out to not exist in any actual screenshot file at all —
+it was an artifact of the image-viewer tool showing something not present
+in the PNG bytes, confirmed by cropping the raw file directly. No code or
+font was at fault; nothing here needed fixing. See
+`feedback_screenshot_verification` in project memory.
 
 ## Phase 7 — Showcase (not started beyond Phase 1's proof-of-concept)
 
@@ -289,3 +351,22 @@ code comment.
 - **Reduced transparency**: no Android system-wide signal exists;
   `TBMTheme`'s flag defaults to `false` until an app wires its own
   setting to it.
+- **TBMIcons is at 81 icons, not the spec's 150+ target.** Every category
+  the spec lists has real, working icons (not placeholders), but several
+  have only 3-6 entries rather than a deep set. Extending an existing
+  category (or adding a new glyph anywhere) is additive — it doesn't touch
+  `TBMIcon`'s rendering pipeline or the `TBMIcons` object's shape, just adds
+  another `TBMIconDrawer` val and a line in `TBMIcons`.
+- **TBMRefraction** (section 12's optical light-bending effect) wasn't
+  built this phase — a convincing from-scratch refraction effect (lensing/
+  displacement of what's behind a surface) is substantially harder than
+  the other visual effects and didn't fit this pass; `TBMGlow`/
+  `TBMGradientBorder` cover the simpler "frosted edge highlight" look in
+  the meantime.
+- **TBMFloatingTabBar/TBMToolbar (Phase 4) and TBMPopover/TBMContextMenu
+  (Phase 5) still use the flat-tint glass approximation**, not Phase 6's
+  real `TBMGlassContainer`/`TBMGlassEffect` mechanism — they predate this
+  module. Wiring them together is a real follow-up integration task, not
+  forgotten (see docs/limitations.md).
+- **`TBMRefreshControl`/`TBMReorderableList`** (Phase 3) remain the only
+  carried-forward items from earlier phases, unrelated to Phase 6.

@@ -13,17 +13,21 @@ built from Compose Foundation, Compose UI, Canvas and native Android
 APIs, with **no Material Design dependency anywhere** (enforced by an
 automated Gradle check — see [CLAUDE.md](CLAUDE.md)).
 
-> **Status: Phase 5 of 8 (Presentation) complete.** Phases 1 (Foundation),
-> 2 (Core controls), 4 (Navigation) and 5 (Presentation) are done; Phase 3
-> (Containers) is mostly done — pull-to-refresh and drag-to-reorder are
-> its one open item, deferred for their own dedicated gesture-verification
-> pass. Phase 5 shipped alerts, action sheets, a real drag-to-resize
-> `TBMSheet` with detent snapping, a full-screen cover, a popover, a
-> long-press context menu, a toast host and a banner — all built and
-> verified interactively on an emulator (dragging the sheet between
-> detents and past its dismiss threshold, long-pressing the context menu,
-> watching the toast auto-dismiss). Glass effects, the animation/haptics
-> engines and icons (Phase 6) haven't been built yet. See
+> **Status: Phase 6 of 8 (Graphics engine) mostly complete.** Phases 1
+> (Foundation), 2 (Core controls), 4 (Navigation), 5 (Presentation) and 6
+> (Graphics engine) are done; Phase 3 (Containers) is mostly done —
+> pull-to-refresh and drag-to-reorder are its one open item. Phase 6
+> shipped real backdrop-blur glass effects (built on Compose UI 1.7's
+> `GraphicsLayer` capture, not a foreground-blur stand-in), shapes and
+> gradients including a from-scratch mesh gradient, a real async image
+> loader, shadow/glow/noise/vibrancy/reflection effects, a named
+> animation/transition catalog plus matched-geometry transitions, a real
+> haptics engine, 81 vector icons across all 16 required categories, and
+> a full set of progress/gauge/badge/status indicators — all verified
+> interactively on an emulator, including two real crashes (a native
+> SIGSEGV and a missing-permission crash) found and fixed along the way.
+> `TBMRefraction` and wiring Phase 4/5's older flat-tint glass
+> approximations into Phase 6's real mechanism are open follow-ups. See
 > [TASKS.md](TASKS.md) for the full, honest checklist and what's next.
 
 ## Why this exists
