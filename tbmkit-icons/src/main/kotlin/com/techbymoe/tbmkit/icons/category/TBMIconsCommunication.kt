@@ -87,4 +87,13 @@ object TBMCommunicationIcons {
         drawPath(body, color = color, style = if (filled) Fill else tbmIconStroke(strokeWidthPx))
         drawArc(color, 20f, 140f, false, Offset(w * 0.38f, h * 0.78f), Size(w * 0.24f, h * 0.14f), style = tbmIconStroke(strokeWidthPx))
     }
+
+    val People = TBMIconDrawer { color, strokeWidthPx, filled ->
+        val w = size.width; val h = size.height
+        val style = if (filled) Fill else tbmIconStroke(strokeWidthPx)
+        drawCircle(color, w * 0.14f, Offset(w * 0.34f, h * 0.36f), style = style)
+        drawArc(color, 180f, 180f, false, Offset(w * 0.1f, h * 0.56f), Size(w * 0.48f, h * 0.3f), style = style)
+        drawCircle(color, w * 0.14f, Offset(w * 0.68f, h * 0.3f), style = style)
+        drawArc(color, 180f, 180f, false, Offset(w * 0.46f, h * 0.48f), Size(w * 0.44f, h * 0.28f), style = style)
+    }
 }

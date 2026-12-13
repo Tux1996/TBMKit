@@ -75,4 +75,21 @@ object TBMProductivityIcons {
         path.close()
         drawPath(path, color = color, style = if (filled) Fill else tbmIconStroke(strokeWidthPx))
     }
+
+    val Pin = TBMIconDrawer { color, strokeWidthPx, filled ->
+        val w = size.width; val h = size.height
+        val head = Path().apply {
+            addRect(androidx.compose.ui.geometry.Rect(w * 0.3f, h * 0.14f, w * 0.7f, h * 0.2f))
+            moveTo(w * 0.3f, h * 0.2f)
+            lineTo(w * 0.7f, h * 0.2f)
+            cubicTo(w * 0.72f, h * 0.4f, w * 0.64f, h * 0.48f, w * 0.56f, h * 0.5f)
+            lineTo(w * 0.56f, h * 0.68f)
+            lineTo(w * 0.44f, h * 0.68f)
+            lineTo(w * 0.44f, h * 0.5f)
+            cubicTo(w * 0.36f, h * 0.48f, w * 0.28f, h * 0.4f, w * 0.3f, h * 0.2f)
+            close()
+        }
+        drawPath(head, color = color, style = if (filled) Fill else tbmIconStroke(strokeWidthPx))
+        drawLine(color, Offset(w * 0.5f, h * 0.68f), Offset(w * 0.5f, h * 0.9f), strokeWidthPx, cap = StrokeCap.Round)
+    }
 }

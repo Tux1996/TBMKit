@@ -355,9 +355,43 @@ font was at fault; nothing here needed fixing. See
       build until this was caught by actually relaunching and looking,
       not by the build passing. Fixed by deleting the stale placeholder
       and importing the real one explicitly.
-- [ ] Full layout demo screens (Settings, Contacts, Notes, Photos, Music,
-      Weather, File explorer, Login, Financial dashboard, Smart home) —
-      Layouts tab currently a placeholder
+- [x] Layouts tab: real, browsable (`TBMLayoutsTabScreen`, pushed via a
+      `TBMNavigationStack` like the Components tab). Two of the spec's ten
+      layouts are built so far, both modeled directly on real iOS
+      reference screenshots the user supplied (section 22's "allow
+      developers to supply actual reference screenshots" in practice, not
+      just in principle):
+      - **Smart Home Dashboard** (`TBMSmartHomeLayoutScreen`): large title,
+        a row of status chips (Lights/Speakers & TVs/Energy), and per-room
+        accessory tiles (`AccessoryTile`) that tint themselves by on/off
+        state and show a "No Response" tile in `systemOrange`, matching
+        the reference's muted/warning look. Verified interactively: tapped
+        the Back Door and Living Room lamp tiles and watched their active
+        tint and subtitle genuinely toggle, confirmed by a direct PIL crop
+        of the screenshot file, not just the Read tool's view.
+      - **Notes** (`TBMNotesLayoutScreen`): large title "Folders", a
+        dismissible notification card (bell icon, two-line message, a
+        real "Go to Settings" `TBMButton`, dismiss ✕) built from
+        `TBMCard`/`TBMIcon`/`TBMButton` rather than reused as-is from
+        `TBMBanner`, since the reference's layout doesn't match that
+        component's single-row shape; `TBMSection`/`TBMListRow` for
+        Shared/iCloud with real counts and chevrons; tapping the Notes row
+        opens a `TBMBottomSheet` recreating the real app's folder-menu
+        sheet (titled "True Notes", matching the reference's own wording),
+        with All Notes/Favorites/Pinned/Locked/Recently Deleted plus a
+        Settings row. Verified interactively: opened the sheet, confirmed
+        its drag indicator and background dim, and dismissed it by
+        tapping a row.
+      - Filling these two in surfaced three real gaps in `TBMIcons`' then-82-icon
+        set — no bolt/energy, people/shared, or pin glyph existed — so
+        `TBMIcons.SmartHome.Bolt`, `TBMIcons.Communication.People` and
+        `TBMIcons.Productivity.Pin` were added (85 icons total now),
+        rather than reaching for a stand-in shape mid-screen.
+      - The other 8 layouts (Settings, Contacts, Photos, Music player,
+        Weather dashboard, File explorer, Login screen, Financial
+        dashboard) are listed in a disabled "Coming soon" section rather
+        than silently absent — same honesty-about-coverage practice as
+        `TBMIcons`' own count.
 - [ ] Effects tab (currently a placeholder), Playground tab (live config →
       generated Kotlin code; currently a placeholder)
 - [ ] Real TechByMoe branding + app icon — Phase 1's placeholder launcher

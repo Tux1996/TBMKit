@@ -4,7 +4,24 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 7b: real Components tab
+## [Unreleased] — Phase 7c: real Layouts tab (Smart Home + Notes)
+
+### Added
+
+- `TBMLayoutsTabScreen`: a real browsable catalog, same `TBMNavigationStack`
+  push pattern as the Components tab. Two of the spec's ten layouts are
+  real now, both modeled directly on real iOS reference screenshots the
+  user supplied, with the other eight listed as "Coming soon".
+- `TBMSmartHomeLayoutScreen`: large title, status chips, and per-room
+  accessory tiles with live on/off/no-response state.
+- `TBMNotesLayoutScreen`: large title "Folders", a dismissible
+  notification card, Shared/iCloud sections, and a `TBMBottomSheet`
+  recreating the real app's "True Notes" folder menu.
+- Three new icons filling genuine gaps surfaced by this work:
+  `TBMIcons.SmartHome.Bolt`, `TBMIcons.Communication.People`,
+  `TBMIcons.Productivity.Pin` (85 icons total now, up from 82).
+
+## Phase 7b: real Components tab
 
 ### Added
 

@@ -40,4 +40,18 @@ object TBMSmartHomeIcons {
         drawCircle(color, w * 0.06f, Offset(w * 0.5f, h * 0.26f), style = Fill)
         drawCircle(color, w * 0.14f, Offset(w * 0.5f, h * 0.58f), style = tbmIconStroke(strokeWidthPx))
     }
+
+    val Bolt = TBMIconDrawer { color, _, _ ->
+        val w = size.width; val h = size.height
+        val path = Path().apply {
+            moveTo(w * 0.56f, h * 0.08f)
+            lineTo(w * 0.28f, h * 0.58f)
+            lineTo(w * 0.48f, h * 0.58f)
+            lineTo(w * 0.42f, h * 0.92f)
+            lineTo(w * 0.74f, h * 0.4f)
+            lineTo(w * 0.54f, h * 0.4f)
+            close()
+        }
+        drawPath(path, color, style = Fill)
+    }
 }
