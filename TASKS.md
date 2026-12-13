@@ -311,7 +311,7 @@ in the PNG bytes, confirmed by cropping the raw file directly. No code or
 font was at fault; nothing here needed fixing. See
 `feedback_screenshot_verification` in project memory.
 
-## Phase 7 — Showcase (in progress)
+## Phase 7 — Showcase (done)
 
 - [x] Five-tab shell: `TBMShowcaseApp` (`TBMTabView`, real `TBMIcons` per
       tab) replaces the per-phase dev harness as the default experience —
@@ -456,6 +456,51 @@ font was at fault; nothing here needed fixing. See
       Android or SwiftUI slider relies on. `TBMRangeSlider`'s
       closest-thumb-on-touch-down logic was preserved via `draggable`'s
       own `onDragStarted(startedPosition)` callback.
+- [x] Layouts tab complete: the remaining 8 of the spec's ten layouts are
+      now real (Settings, Contacts, Photos, Music Player, Weather
+      Dashboard, File Explorer, Login Screen, Financial Dashboard) — the
+      catalog from Phase 7c's two is now a flat "All layouts" list of all
+      ten, each reached via the same `TBMNavigationStack` push. Built
+      entirely from existing TBMKit components, no new ones needed except
+      per-screen demo content:
+      - **Settings**: `TBMSettingsRow`/`TBMSettingsGroup`, colored
+        rounded-square icon badges matching real iOS, a profile row with
+        a toggle and value rows.
+      - **Contacts**: `TBMSearchBar` live-filtering an alphabetically
+        `TBMSection`-grouped list with colored initials avatars.
+      - **Photos**: `TBMLazyVGrid` grouped by date with a real multi-select
+        mode (a "Select"/"Done" toggle, tap-to-select checkmarks, a live
+        "N selected" count) — gradient tiles stand in for real photo
+        content.
+      - **Music Player**: a mesh-gradient "album art", a real scrub
+        `TBMSlider` with live elapsed/remaining time text, working
+        play/pause/skip transport controls, a volume slider.
+      - **Weather Dashboard**: current conditions, an hourly `LazyRow`
+        and a daily forecast list, with small local Canvas-drawn
+        sun/cloud/rain glyphs rather than adding one-off icons to the
+        shared `TBMIcons` library for a single demo screen.
+      - **File Explorer**: a real `TBMBreadcrumb`-driven folder hierarchy
+        (tapping a folder actually navigates deeper, tapping a breadcrumb
+        segment jumps back) with `TBMSwipeActions` swipe-to-delete rows.
+      - **Login Screen**: `TBMTextField`/`TBMSecureField`, a working
+        "Sign In" that reports back the entered email, divider-separated
+        social login buttons.
+      - **Financial Dashboard**: a gradient balance card, a
+        `TBMSegmentedControl` time-range picker, and a hand-drawn Canvas
+        trend line — per the spec's own "use Canvas for accurate
+        rendering" guidance for graphical indicators, not a charting
+        library — plus a color-coded transaction list.
+      Three real gaps in `TBMIcons` surfaced building these (no
+      bolt/energy, people/shared, or pin glyph existed, found in Phase
+      7c) are not repeated here — these 8 screens needed no further icon
+      additions, reusing the existing 85-icon set.
+      **A real design bug the user caught by eye, not me:** comparing the
+      Settings screen against a real iOS screenshot, the per-row icon
+      badges were already correct rounded squares, but the top profile
+      row's avatar was still a plain circle (`CircleShape`) — real iOS
+      renders that avatar as a rounded square too. Fixed by switching it
+      to `TBMContinuousRoundedCornerShape(14.dp)`, matching the reference
+      exactly.
 - [ ] Real TechByMoe branding + app icon — Phase 1's placeholder launcher
       icon is unchanged; a real designed icon asset is outside what this
       session can produce (no image-generation tool), tracked honestly

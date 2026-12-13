@@ -4,7 +4,29 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 7f: real Playground tab; fix slider nested-scroll bug
+## [Unreleased] — Phase 7d: remaining 8 Layouts screens (Phase 7 complete)
+
+### Added
+
+- The Layouts tab's remaining 8 screens from the spec are now real:
+  Settings, Contacts, Photos, Music Player, Weather Dashboard, File
+  Explorer, Login Screen, Financial Dashboard — all ten of the spec's
+  named layouts are built. Each is reached from a flat "All layouts"
+  catalog via the same `TBMNavigationStack` push as Components/Phase 7c.
+  Notably: Photos' real multi-select mode, File Explorer's actually
+  navigable `TBMBreadcrumb`-driven folder hierarchy with
+  `TBMSwipeActions` delete, Music Player's live scrub slider and
+  transport controls, and Financial Dashboard's hand-drawn Canvas trend
+  line (per the spec's own Canvas guidance for graphical indicators).
+
+### Fixed
+
+- Settings layout's profile-row avatar used `CircleShape`; the user
+  compared it against a real iOS Settings screenshot and found every
+  other icon badge already matched (rounded squares) except this one.
+  Fixed to `TBMContinuousRoundedCornerShape(14.dp)`.
+
+## Phase 7f: real Playground tab; fix slider nested-scroll bug
 
 ### Added
 
