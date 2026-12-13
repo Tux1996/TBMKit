@@ -311,17 +311,47 @@ in the PNG bytes, confirmed by cropping the raw file directly. No code or
 font was at fault; nothing here needed fixing. See
 `feedback_screenshot_verification` in project memory.
 
-## Phase 7 — Showcase (not started beyond Phase 1's proof-of-concept)
+## Phase 7 — Showcase (in progress)
 
-- [ ] Five tabs: Components / Layouts / Effects / Playground / Settings
-- [ ] Per-component demo pages (preview, description, variants, light/dark,
-      usage code, copy button, config controls, accessibility info)
+- [x] Five-tab shell: `TBMShowcaseApp` (`TBMTabView`, real `TBMIcons` per
+      tab) replaces the per-phase dev harness as the default experience —
+      the harness itself is kept, reachable from Settings → "Developer
+      phase harness", not deleted
+- [x] Settings tab — real, not mocked: appearance (System/Light/Dark),
+      design style (Classic/Glass), a 7-color accent swatch picker,
+      haptics/animations/reduced-transparency/bold-text toggles, and an
+      About section, all wired straight into the live `TBMTheme(...)`
+      wrapping the whole app via a hoisted `TBMShowcasePreferences` —
+      verified on-device that toggling appearance or accent re-themes
+      every screen (tab bar included) immediately, not just Settings
+      itself
+- [ ] Components tab: per-component demo pages (preview, description,
+      variants, light/dark, usage code, copy button, config controls,
+      accessibility info) — currently a placeholder
 - [ ] Full layout demo screens (Settings, Contacts, Notes, Photos, Music,
-      Weather, File explorer, Login, Financial dashboard, Smart home)
-- [ ] Effects tab, Playground tab (live config → generated Kotlin code)
-- [ ] Settings tab (appearance, design style, accent, haptics, animation,
-      reduced transparency, typography, version, docs, about)
-- [ ] Real TechByMoe branding + app icon (Phase 1 ships a placeholder)
+      Weather, File explorer, Login, Financial dashboard, Smart home) —
+      Layouts tab currently a placeholder
+- [ ] Effects tab (currently a placeholder), Playground tab (live config →
+      generated Kotlin code; currently a placeholder)
+- [ ] Real TechByMoe branding + app icon — Phase 1's placeholder launcher
+      icon is unchanged; a real designed icon asset is outside what this
+      session can produce (no image-generation tool), tracked honestly
+      rather than left unmentioned
+
+**A real typography bug the user caught by eye, not me:** `TBMLargeTitleNavigationBar`
+rendered its expanded title at Regular weight (`TBMTheme.typography.largeTitle`
+as-is) — technically matching HIG's own typography table, which documents
+the *Large Title* Dynamic Type style as Regular for general body use, but
+not matching what a real iOS navigation bar's large title actually looks
+like: `UINavigationBar`'s `largeTitleTextAttributes` default to a **bold**
+system font, a UIKit chrome default distinct from the Dynamic Type style
+of the same name. Fixed by bolding the title specifically inside
+`TBMLargeTitleNavigationBar` (`.copy(fontWeight = FontWeight.Bold)`), not
+by changing the shared `largeTitle` token itself, since other call sites
+using that token for general body content should stay HIG-Regular. The
+inline/collapsed title (both in this component and in the plain
+`TBMNavigationBar`) already used `headline` (Semibold), which was already
+correct — only the expanded large title needed the change.
 
 ## Phase 8 — Quality assurance (ongoing, not a single pass)
 

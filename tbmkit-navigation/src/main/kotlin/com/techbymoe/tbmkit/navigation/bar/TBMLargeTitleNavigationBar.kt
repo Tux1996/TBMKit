@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
@@ -75,7 +76,14 @@ fun TBMLargeTitleNavigationBar(
         ) {
             TBMText(
                 text = title,
-                style = TBMTheme.typography.largeTitle,
+                // UINavigationBar's actual large title defaults to a *bold*
+                // system font — distinct from the "Large Title" Dynamic
+                // Type style itself, which HIG documents as Regular weight
+                // for general body use (see TBMTypography.largeTitle). A
+                // navigation bar's own large title is specifically bold in
+                // real iOS; using the Regular-weight token as-is here read
+                // visibly lighter than the real thing.
+                style = TBMTheme.typography.largeTitle.copy(fontWeight = FontWeight.Bold),
                 color = colors.label,
                 modifier = Modifier.graphicsLayer { alpha = 1f - fraction },
             )

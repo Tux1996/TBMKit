@@ -4,6 +4,43 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Phase 7a: real showcase shell + Settings tab
+
+### Added
+
+- `TBMShowcaseApp`: the real five-tab shell (`TBMTabView` with
+  `TBMIcons`-drawn tab icons) replacing the per-phase dev harness as the
+  default experience — the harness (`TBMDevHarnessRoot`) is kept, reachable
+  from Settings → "Developer phase harness"
+- `TBMSettingsTabScreen`: a real Settings tab wired into a hoisted
+  `TBMShowcasePreferences`, which `MainActivity` feeds straight into the
+  live `TBMTheme(...)` wrapping the whole app — appearance, design style,
+  a 7-color accent picker, haptics/animations/reduced-transparency/
+  bold-text toggles, and About
+
+### Fixed
+
+- `TBMLargeTitleNavigationBar`'s expanded title rendered at Regular weight
+  — technically matching HIG's Dynamic Type table for the "Large Title"
+  style, but not matching how a real iOS navigation bar's large title
+  actually looks (`UINavigationBar`'s own `largeTitleTextAttributes`
+  default to bold, a UIKit chrome convention distinct from the Dynamic
+  Type style of the same name). Caught by the user from a screenshot, not
+  by me. Fixed by bolding the title specifically in this component, not
+  by changing the shared `largeTitle` typography token other call sites
+  still rely on at Regular weight.
+
+### Notes
+
+- Verified on-device: toggling appearance (System/Light/Dark) or accent
+  color in Settings re-themes the entire app immediately (background,
+  text, toggles, and the tab bar's own tint), not just the Settings screen
+  itself; the Developer phase harness toggle switches cleanly between the
+  real app and the old per-phase screens in both directions.
+- Components/Layouts/Effects/Playground tabs are placeholders for now —
+  each says so explicitly on-screen rather than pretending to be finished
+  — and land later in Phase 7's remaining sub-parts.
+
 ## [Unreleased] — Phase 6: Graphics engine ✅ (mostly complete)
 
 ### Added
