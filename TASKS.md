@@ -325,9 +325,36 @@ font was at fault; nothing here needed fixing. See
       verified on-device that toggling appearance or accent re-themes
       every screen (tab bar included) immediately, not just Settings
       itself
-- [ ] Components tab: per-component demo pages (preview, description,
-      variants, light/dark, usage code, copy button, config controls,
-      accessibility info) — currently a placeholder
+- [x] Components tab: a real browsable catalog (`TBMComponentsTabScreen`,
+      `com.techbymoe.tbmkit.showcase.components` package), pushed/popped
+      via a genuine `TBMNavigationStack` rather than a `when` switch — 37
+      entries across all 9 catalog-eligible categories (Controls, Inputs,
+      Containers, Navigation, Presentation, Indicators, Graphics, Effects,
+      Animations; a representative, honestly-scoped slice of the library's
+      150+ components, not an exhaustive one). Each demo page has: a live,
+      genuinely interactive preview (not a static screenshot) wrapped in
+      its own nested `TBMTheme` so a Light/Dark/System toggle re-themes
+      only that card; a description; a real usage-code block in monospace
+      with a working copy-to-clipboard button (`LocalClipboardManager`);
+      and accessibility notes. Verified on-device: tapped a live
+      `TBMButton` preview and watched its own state update, confirmed the
+      nested preview theme toggle genuinely re-themes just that card while
+      the rest of the screen stays dark, copied `TBMButton`'s usage code
+      and saw Android's own system clipboard-preview popup confirm the
+      write, popped back via the real nav stack, and opened `TBMGlassCard`
+      specifically to confirm its preview (nested inside its own
+      `TBMGlassContainer` + `TBMMeshGradient` backdrop) shows a genuinely
+      blurred/tinted sample of the gradient behind it, not a flat overlay.
+      **A real bug caught before it shipped:** the new screen's
+      `TBMComponentsTabScreen()` lived in a `.components` sub-package,
+      while an old placeholder of the identical name remained in the
+      top-level `com.techbymoe.tbmkit.showcase` package; since
+      `TBMShowcaseApp.kt` calls it unqualified from that same top-level
+      package, Kotlin silently resolved to the *old* placeholder with no
+      compile error — the app kept showing "Coming soon" after a clean
+      build until this was caught by actually relaunching and looking,
+      not by the build passing. Fixed by deleting the stale placeholder
+      and importing the real one explicitly.
 - [ ] Full layout demo screens (Settings, Contacts, Notes, Photos, Music,
       Weather, File explorer, Login, Financial dashboard, Smart home) —
       Layouts tab currently a placeholder

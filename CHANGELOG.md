@@ -4,7 +4,30 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 7a: real showcase shell + Settings tab
+## [Unreleased] — Phase 7b: real Components tab
+
+### Added
+
+- `TBMComponentsTabScreen` and the `com.techbymoe.tbmkit.showcase.components`
+  package: a real browsable catalog of 37 TBMKit components across all 9
+  catalog-eligible categories, pushed/popped via a genuine
+  `TBMNavigationStack`. Each entry (`TBMComponentCatalogEntry`) renders a
+  shared demo-page template: a live interactive preview in its own nested
+  `TBMTheme` (so a Light/Dark/System toggle re-themes only the preview
+  card), a description, a monospaced usage-code block with a working
+  copy-to-clipboard button, and accessibility notes.
+
+### Fixed
+
+- A stale placeholder `TBMComponentsTabScreen()` in the top-level
+  `com.techbymoe.tbmkit.showcase` package silently shadowed the real one
+  in the new `.components` sub-package for unqualified calls from
+  `TBMShowcaseApp.kt` — no compile error, just the old "Coming soon" copy
+  still showing after a clean build. Caught by actually relaunching the
+  app and looking, not by the build passing. Fixed by deleting the stale
+  placeholder and importing the real screen explicitly.
+
+## Phase 7a: real showcase shell + Settings tab
 
 ### Added
 
