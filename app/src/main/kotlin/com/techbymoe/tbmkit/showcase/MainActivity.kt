@@ -39,7 +39,7 @@ import com.techbymoe.tbmkit.core.theme.TBMDesignStyle
 import com.techbymoe.tbmkit.core.theme.TBMTheme
 import com.techbymoe.tbmkit.core.typography.TBMTypography
 
-private enum class ShowcasePhase { Phase1, Phase2, Phase2b, Phase3, Phase4, Phase4b, Phase5 }
+private enum class ShowcasePhase { Phase1, Phase2, Phase2b, Phase3, Phase4, Phase4b, Phase5, Phase6a }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
 private fun ShowcaseRoot() {
     val colors = TBMTheme.colors
     val spacing = TBMTheme.spacing
-    var phase by remember { mutableStateOf(ShowcasePhase.Phase5) }
+    var phase by remember { mutableStateOf(ShowcasePhase.Phase6a) }
 
     Box(
         modifier = Modifier
@@ -83,6 +83,7 @@ private fun ShowcaseRoot() {
                             ShowcasePhase.Phase4 -> "Phase 4"
                             ShowcasePhase.Phase4b -> "Phase 4b"
                             ShowcasePhase.Phase5 -> "Phase 5"
+                            ShowcasePhase.Phase6a -> "Phase 6a"
                         },
                         selected = item == phase,
                         colors = colors,
@@ -98,6 +99,7 @@ private fun ShowcaseRoot() {
                 ShowcasePhase.Phase4 -> Phase4ShowcaseScreen()
                 ShowcasePhase.Phase4b -> Phase4bShowcaseScreen()
                 ShowcasePhase.Phase5 -> Phase5ShowcaseScreen()
+                ShowcasePhase.Phase6a -> Phase6aShowcaseScreen()
             }
         }
     }
