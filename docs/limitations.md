@@ -150,6 +150,42 @@ before being treated as a bug.
   it appears, rather than replacing it immediately or stacking them. This
   matches a single-slot iOS-style toast, not a notification queue.
 
+## Graphics engine (Phase 6)
+
+- **`TBMGlassEffect`'s real backdrop blur needs an ancestor
+  `TBMGlassContainer`.** Unlike SwiftUI, where every view gets an implicit
+  whole-window backdrop to sample, Android has no equivalent automatic
+  capture — the container is the explicit, unavoidable stand-in for that.
+  `TBMFloatingTabBar`/`TBMToolbar` (`tbmkit-navigation`, Phase 4) and
+  `TBMPopover`/`TBMContextMenu` (`tbmkit-presentation`, Phase 5) predate
+  this module and still use a flat-tint approximation rather than this
+  real mechanism; wiring them together is an integration task for a later
+  pass, not forgotten.
+- **`TBMGlassContainer` shares one blur radius per container** across
+  whatever `TBMGlassEffect` surfaces sample it in a given draw — each
+  surface's own draw call sets and restores the radius around itself
+  (see `TBMGlassBackdropState.drawBlurred`), so different thicknesses on
+  different surfaces work correctly; what's not supported is two surfaces
+  wanting genuinely different *backdrop content*, which needs two separate
+  containers.
+- **`TBMGlow` draws a single rounded rect**, not an arbitrary `Shape`'s own
+  outline — most real uses (buttons, cards) are rounded rects, and
+  rasterizing an arbitrary `Outline` into the blur mask wasn't warranted
+  this pass.
+- **`TBMHaptics` needs the host app to declare
+  `android.permission.VIBRATE`** in its own manifest — unlike iOS, where
+  haptics need no permission at all. `TBMHaptics.perform` catches the
+  resulting `SecurityException` if that's missing (so a forgotten
+  permission degrades to "no haptics" rather than crashing the app), but
+  it can't grant the permission on the consuming app's behalf.
+- **`TBMMatchedGeometryLayout`/`Modifier.tbmMatchedGeometry`** are thin
+  wrappers over Compose Animation's own `@ExperimentalSharedTransitionApi`
+  (`SharedTransitionLayout`/`Modifier.sharedElement`) rather than a
+  from-scratch cross-layout position/size interpolator — that experimental
+  API already is the real mechanism SwiftUI's `matchedGeometryEffect` is,
+  on Android's side. Being experimental upstream, its API surface may
+  change in a future Compose release.
+
 ## Minimum touch target
 
 - iOS's HIG minimum is 44pt; Android's accessibility guidance calls for

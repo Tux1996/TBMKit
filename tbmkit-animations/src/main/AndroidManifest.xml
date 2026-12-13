@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+         TBMHaptics needs this to call Vibrator.vibrate. Declared here, not
+         just in the showcase app, so it's merged automatically into any
+         app that depends on this module — the standard way an Android
+         library declares a permission it needs without requiring every
+         consumer to remember to add it themselves.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+</manifest>

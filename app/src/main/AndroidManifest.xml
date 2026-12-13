@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- android.permission.VIBRATE comes from tbmkit-animations' own manifest, merged automatically. -->
+
 
     <application
         android:allowBackup="true"
