@@ -523,7 +523,19 @@ correct — only the expanded large title needed the change.
 
 ## Phase 8 — Quality assurance (ongoing, not a single pass; started 2026-12-13)
 
-- [ ] Visual reference comparison workflow + parity checklist per component
+- [x] Visual reference comparison workflow + parity checklist — see
+      [docs/component-parity.md](docs/component-parity.md). Kept
+      deliberately honest rather than padded: an audit of this project's
+      actual history found exactly one core component
+      (`TBMLargeTitleNavigationBar`, the bold-title-weight fix) and two
+      full layout compositions (Smart Home dashboard, Notes) that have
+      ever been compared against a real iOS screenshot — everything else
+      in the 85+ component library is "built to spec" (real HIG numbers,
+      exercised on-device) but not independently checked against an
+      actual reference photo, and the checklist says so plainly rather
+      than implying broader coverage. Documents the repeatable workflow
+      the three real comparisons actually followed, so expanding coverage
+      doesn't depend on remembering how it was done ad hoc.
 - [blocked] Screenshot regression tests — tried and reverted, not silently
       skipped. Attempted wiring Paparazzi (Cash App's JVM-only Android
       screenshot-testing library) into `tbmkit-controls` as a pilot:

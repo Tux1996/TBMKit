@@ -4,7 +4,24 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 8: performance benchmarks researched and honestly deferred
+## [Unreleased] — Phase 8: visual reference comparison workflow + parity checklist
+
+### Added
+
+`docs/component-parity.md`: the visual-reference comparison workflow and
+per-component parity checklist spec section 22 asks for, kept
+deliberately honest about current coverage rather than padded. An audit
+of this project's actual history found exactly one core component
+(`TBMLargeTitleNavigationBar`'s bold-title-weight fix) and two full
+layout compositions (Smart Home dashboard, Notes) that have ever been
+compared against a real iOS screenshot — documented as case studies,
+along with the repeatable workflow they followed. Everything else in the
+85+ component library is marked "built to spec" (HIG numbers, exercised
+on-device) rather than claimed as independently verified, per the spec's
+own instruction not to claim parity without real comparison. Cross-linked
+from README and TASKS.md.
+
+## Phase 8: performance benchmarks researched and honestly deferred
 
 ### Changed
 

@@ -113,6 +113,9 @@ TBMKit/
   agent) working on this codebase
 - [docs/limitations.md](docs/limitations.md) — known, deliberate platform
   differences from real iOS (fonts, corner geometry, color approximations)
+- [docs/component-parity.md](docs/component-parity.md) — which components
+  have actually been compared against a real iOS screenshot vs. built
+  from HIG's documented numbers alone, and how to add more verifications
 - [CHANGELOG.md](CHANGELOG.md)
 
 ## License
