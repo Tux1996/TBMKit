@@ -4,6 +4,32 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — TBMFloatingTabBar wired to the real glass engine
+
+### Changed
+
+`TBMFloatingTabBar` now draws via `Modifier.tbmGlassEffect` — a real
+backdrop-blur sample of whatever is behind it — instead of the flat
+color overlay it shipped with. Making this actually visible (not just
+technically wired) required restructuring `TBMShowcaseApp`'s own shell:
+`tbmGlassEffect` only does anything inside a `TBMGlassContainer` whose
+`backdrop` slot is content worth blurring, so the floating bar is now a
+`content`-slot overlay sitting over each tab's screen rather than docked
+in its own opaque strip beneath it. `tbmkit-navigation` gained a new
+dependency on `tbmkit-effects` for this (no circular risk: `tbmkit-effects`
+only depends on `tbmkit-core`).
+
+Verified on-device, not just compiled, given this project's own glass
+container has crashed from incorrect wiring before: scrolled a long list
+until real text passed under the pill and visibly softened compared to
+crisp text above it (confirmed via a cropped screenshot), then toggled
+"Reduce Transparency" and confirmed the pill correctly fell back to a
+solid, legible fill — exercising both the blur path and its accessibility
+fallback. No crashes across all five tabs.
+
+`TBMToolbar`/`TBMPopover`/`TBMContextMenu` still use the flat-tint
+approximation; wiring those is a separate follow-up.
+
 ## [Unreleased] — TBMSymbols: the complete Tabler Icons library
 
 ### Added

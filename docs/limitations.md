@@ -129,9 +129,12 @@ before being treated as a bug.
   values pushed at different stack depths at the same time share one
   saved-state slot. Give a route type a distinct field (an incrementing
   id) if that case matters for it.
-- **`TBMFloatingTabBar`'s translucency is a flat color overlay,** the same
-  approximation `TBMButtonStyle.Glass` uses — a real backdrop-blur
-  sampling engine is Phase 6 (`tbmkit-effects`).
+- **`TBMFloatingTabBar` now draws with real backdrop blur** via
+  `Modifier.tbmGlassEffect`, not the flat color overlay it originally
+  shipped with — see this file's Phase 6 section below for what using it
+  correctly actually requires (an ancestor `TBMGlassContainer` whose
+  `backdrop` is the content worth blurring). `TBMToolbar` still uses the
+  flat-tint approximation.
 - **`TBMNavigationSplitView` doesn't own navigation history** — on a
   compact (phone-width) screen it shows exactly one of `sidebar`/`detail`,
   picked by the caller's own `showingDetailOnCompact` flag, the same way
@@ -145,8 +148,8 @@ before being treated as a bug.
   primitive yet (rounding only the top two corners), so this is
   component-local chrome pending Phase 6's `TBMUnevenRoundedRectangle`.
 - **`TBMPopover` and `TBMContextMenu` use a flat background, not a real
-  blur**, the same backdrop-sampling gap noted for `TBMFloatingTabBar`
-  above — real blur is Phase 6 (`tbmkit-effects`).
+  blur** — real blur is Phase 6 (`tbmkit-effects`); see that section
+  below for what wiring one up for real requires.
 - **`TBMToastHostState` serializes toasts with a `Mutex`,** so a second
   `show()` call waits for the first toast's full duration to elapse before
   it appears, rather than replacing it immediately or stacking them. This
@@ -158,11 +161,17 @@ before being treated as a bug.
   `TBMGlassContainer`.** Unlike SwiftUI, where every view gets an implicit
   whole-window backdrop to sample, Android has no equivalent automatic
   capture — the container is the explicit, unavoidable stand-in for that.
-  `TBMFloatingTabBar`/`TBMToolbar` (`tbmkit-navigation`, Phase 4) and
-  `TBMPopover`/`TBMContextMenu` (`tbmkit-presentation`, Phase 5) predate
-  this module and still use a flat-tint approximation rather than this
-  real mechanism; wiring them together is an integration task for a later
-  pass, not forgotten.
+  Using it correctly is more than swapping in `Modifier.tbmGlassEffect`:
+  the container needs a `backdrop` slot that's actually the content worth
+  blurring, which is why wiring `TBMFloatingTabBar` to this (2026-12-14)
+  meant restructuring the showcase app's own shell so the bar floats as a
+  `content`-slot overlay *over* each tab's screen, rather than sitting in
+  its own opaque strip beside it — a flat-colored strip has nothing
+  behind it worth blurring. `TBMToolbar` (`tbmkit-navigation`, Phase 4)
+  and `TBMPopover`/`TBMContextMenu` (`tbmkit-presentation`, Phase 5)
+  still use the flat-tint approximation; wiring them is a real follow-up,
+  not forgotten — see TASKS.md's own entry on the tab bar for exactly
+  what doing this for real involves and how it was verified.
 - **`TBMGlassContainer` shares one blur radius per container** across
   whatever `TBMGlassEffect` surfaces sample it in a given draw — each
   surface's own draw call sets and restores the radius around itself

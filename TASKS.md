@@ -932,8 +932,43 @@ correct — only the expanded large title needed the change.
   the other visual effects and didn't fit this pass; `TBMGlow`/
   `TBMGradientBorder` cover the simpler "frosted edge highlight" look in
   the meantime.
-- **TBMFloatingTabBar/TBMToolbar (Phase 4) and TBMPopover/TBMContextMenu
-  (Phase 5) still use the flat-tint glass approximation**, not Phase 6's
-  real `TBMGlassContainer`/`TBMGlassEffect` mechanism — they predate this
-  module. Wiring them together is a real follow-up integration task, not
+- [x] **`TBMFloatingTabBar` wired to the real Phase 6 glass engine**
+      (2026-12-14) — it now draws via `Modifier.tbmGlassEffect`, a real
+      backdrop-blur sample of whatever is behind it, not the flat-tint
+      approximation it shipped with. This needed more than swapping one
+      modifier: `tbmGlassEffect` only does anything inside a
+      `TBMGlassContainer` whose `backdrop` slot is the content actually
+      worth blurring, which meant restructuring the showcase app's own
+      shell (`TBMShowcaseApp.kt`) so the floating bar is a `content`-slot
+      overlay sitting *over* each tab's screen (the `backdrop`), instead
+      of docked in its own opaque strip beneath it — a flat-colored strip
+      has nothing behind it worth blurring, so wiring the modifier alone
+      without this restructuring would have changed nothing visible.
+      `tbmkit-navigation` gained a new `implementation(tbmkit-effects)`
+      dependency for this (checked first for a cycle: `tbmkit-effects`
+      only depends on `tbmkit-core`, so none existed).
+      **Verified for real, not just compiled**, since this project's own
+      glass container has crashed from a wrong wiring before (see Phase
+      6's own TASKS.md entry on `TBMGlassContainer`): scrolled a long
+      list until real screen text passed underneath the pill and visibly
+      softened compared to the crisp text above it (cropped screenshot
+      confirms this, not assumed), then toggled the showcase's own
+      "Reduce Transparency" setting and confirmed the pill correctly
+      fell back to a solid, legible fill with crisp text behind it —
+      exercising both the real-blur path and its accessibility fallback,
+      not just one of them. No crash in `adb logcat` across all five
+      tabs. `TBMFloatingTabBar`'s own content now genuinely floats over
+      scrollable content rather than content stopping short of it, which
+      is also what makes the blur have anything to show in the first
+      place — an intentional trade-off, not an oversight: a list's very
+      last row can end up transiently under the bar at full scroll,
+      mitigated by the bar's own translucency, the same trade-off real
+      iOS apps accept for this exact pattern.
+- **`TBMToolbar` (Phase 4) and `TBMPopover`/`TBMContextMenu` (Phase 5)
+  still use the flat-tint glass approximation**, not the real
+  `TBMGlassContainer`/`TBMGlassEffect` mechanism `TBMFloatingTabBar` now
+  uses — they predate Phase 6 and, unlike the tab bar, aren't yet proven
+  to sit somewhere with a `TBMGlassContainer` ancestor whose backdrop is
+  worth blurring in every context they're used (a popover in particular
+  often anchors over varied, momentary content). A real follow-up, not
   forgotten (see docs/limitations.md).

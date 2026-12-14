@@ -1,10 +1,7 @@
 package com.techbymoe.tbmkit.showcase
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,6 +17,7 @@ import com.techbymoe.tbmkit.showcase.components.TBMComponentsTabScreen
 import com.techbymoe.tbmkit.showcase.effects.TBMEffectsTabScreen
 import com.techbymoe.tbmkit.showcase.layouts.TBMLayoutsTabScreen
 import com.techbymoe.tbmkit.showcase.playground.TBMPlaygroundTabScreen
+import com.techbymoe.tbmkit.effects.glass.TBMGlassContainer
 import com.techbymoe.tbmkit.icons.TBMIcon
 import com.techbymoe.tbmkit.icons.TBMIcons
 import com.techbymoe.tbmkit.navigation.tab.TBMFloatingTabBar
@@ -59,13 +57,19 @@ fun TBMShowcaseApp(prefs: TBMShowcasePreferences) {
         },
     )
 
-    // A floating pill tab bar (spec section 7's "floating glass tab bars"),
-    // not TBMTabView's own docked-flush TBMTabBar: inset from both edges in
-    // its own bottom strip rather than spanning full width, so it genuinely
-    // reads as floating above the app background instead of just another
-    // edge-to-edge bar.
-    Column(modifier = Modifier.fillMaxSize()) {
-        Box(modifier = Modifier.weight(1f)) {
+    // A floating pill tab bar (spec section 7's "floating glass tab bars")
+    // that genuinely floats over the tab content rather than sitting in its
+    // own opaque strip beneath it — real glass has nothing worth blurring
+    // behind a flat-colored strip, so TBMGlassContainer's `backdrop` is the
+    // tab content itself, with the bar as a `content`-slot overlay on top
+    // of it, the same way a real iOS floating tab bar lets content scroll
+    // underneath (and show, blurred, through it) rather than stopping
+    // short of it. A tab's very last row can end up transiently under the
+    // bar at full scroll — mitigated by the bar's own translucency, the
+    // same trade-off real iOS apps make for this pattern, not a bug.
+    TBMGlassContainer(
+        modifier = Modifier.fillMaxSize(),
+        backdrop = {
             when (tab) {
                 TBMShowcaseTab.Components -> TBMComponentsTabScreen()
                 TBMShowcaseTab.Layouts -> TBMLayoutsTabScreen()
@@ -73,14 +77,9 @@ fun TBMShowcaseApp(prefs: TBMShowcasePreferences) {
                 TBMShowcaseTab.Playground -> TBMPlaygroundTabScreen()
                 TBMShowcaseTab.Settings -> TBMSettingsTabScreen(prefs)
             }
-        }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.background)
-                .padding(horizontal = TBMTheme.spacing.xl, vertical = TBMTheme.spacing.sm),
-            contentAlignment = Alignment.Center,
-        ) {
+        },
+    ) {
+        Box(modifier = Modifier.fillMaxSize().padding(bottom = TBMTheme.spacing.lg), contentAlignment = Alignment.BottomCenter) {
             TBMFloatingTabBar(items = tabs, selected = tab, onSelectedChange = { tab = it })
         }
     }

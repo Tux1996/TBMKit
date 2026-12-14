@@ -46,6 +46,7 @@ dependencies {
     api(project(":tbmkit-core"))
     implementation(project(":tbmkit-containers"))
     implementation(project(":tbmkit-inputs"))
+    implementation(project(":tbmkit-effects"))
     implementation(libs.androidx.activity.compose)
 
     testImplementation(libs.junit)

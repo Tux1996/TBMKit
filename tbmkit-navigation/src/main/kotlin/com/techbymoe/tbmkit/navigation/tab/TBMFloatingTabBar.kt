@@ -15,13 +15,18 @@ import androidx.compose.ui.unit.dp
 import com.techbymoe.tbmkit.core.modifiers.tbmPressable
 import com.techbymoe.tbmkit.core.text.TBMText
 import com.techbymoe.tbmkit.core.theme.TBMTheme
+import com.techbymoe.tbmkit.effects.glass.tbmGlassEffect
+import com.techbymoe.tbmkit.effects.material.TBMMaterialThickness
 
 /**
- * The iOS 18+ floating pill tab bar — icon + label tabs on a translucent
- * capsule surface, inset from the screen edges rather than docked flush
- * like [TBMTabBar]. The translucency is a flat color overlay, the same
- * approximation `TBMButtonStyle.Glass` uses, pending a real backdrop-blur
- * sampling engine in Phase 6 (`tbmkit-effects`) — see docs/limitations.md.
+ * The iOS 18+ floating pill tab bar — icon + label tabs on a real
+ * backdrop-blurred capsule surface, inset from the screen edges rather
+ * than docked flush like [TBMTabBar]. Must sit inside a `TBMGlassContainer`
+ * whose `backdrop` is the content this bar floats over — see that
+ * container's own KDoc for why `backdrop` and `content` are separate
+ * slots. Outside one, [Modifier.tbmGlassEffect] itself falls back to an
+ * opaque tint rather than a see-through flat color standing in for real
+ * glass — see docs/limitations.md.
  */
 @Composable
 fun <T> TBMFloatingTabBar(
@@ -34,8 +39,7 @@ fun <T> TBMFloatingTabBar(
     Row(
         modifier = modifier
             .shadow(elevation = 8.dp, shape = TBMTheme.shapes.capsule, clip = false)
-            .clip(TBMTheme.shapes.capsule)
-            .background(colors.secondaryBackground.copy(alpha = 0.92f))
+            .tbmGlassEffect(shape = TBMTheme.shapes.capsule, thickness = TBMMaterialThickness.Regular, tint = colors.secondaryBackground)
             .padding(horizontal = TBMTheme.spacing.xs, vertical = TBMTheme.spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
