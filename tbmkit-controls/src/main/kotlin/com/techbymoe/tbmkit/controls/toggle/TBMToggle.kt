@@ -81,13 +81,24 @@ fun TBMToggle(
                 stateDescription = if (checked) "On" else "Off",
                 enabled = enabled,
             )
-            .toggleable(
-                value = checked,
-                enabled = enabled,
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                onValueChange = { onCheckedChange?.invoke(it) },
-            ),
+            // Only installed when there's a real callback: a `null` onCheckedChange means a caller is
+            // deliberately using this as a display-only indicator inside its own clickable row (SwiftUI's
+            // own convention for a row-driven Toggle), and `.toggleable()` consumes the tap gesture
+            // outright regardless of what its callback does — leaving one here would create a dead zone
+            // exactly over the toggle itself, swallowing taps the parent row would otherwise handle.
+            .let { base ->
+                if (onCheckedChange != null) {
+                    base.toggleable(
+                        value = checked,
+                        enabled = enabled,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onValueChange = onCheckedChange,
+                    )
+                } else {
+                    base
+                }
+            },
     ) {
         Box(
             modifier = Modifier
