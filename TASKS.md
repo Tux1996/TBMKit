@@ -972,3 +972,19 @@ correct — only the expanded large title needed the change.
   worth blurring in every context they're used (a popover in particular
   often anchors over varied, momentary content). A real follow-up, not
   forgotten (see docs/limitations.md).
+- **A real `TBMGlassContainer` bug surfaced using TBMKit from an actual
+  consumer app (2026-12-14), not from this project's own showcase.**
+  Wiring a separate Android app's `TBMFloatingTabBar` to real glass the
+  same way worked above produced a reproducible ghost duplicate of the
+  tab bar's own icons/labels when the container wrapped that app's
+  Material3 `Scaffold` + Navigation-Compose `NavHost`. Isolated with a
+  controlled on/off comparison (removing `TBMGlassContainer`, keeping
+  everything else identical, made the ghost disappear) and confirmed via
+  `uiautomator dump` that it's a draw-layer artifact, not a duplicate
+  composable. Not yet root-caused or fixed — see docs/limitations.md's
+  Phase 6 section for the full account and the leading theory
+  (`Scaffold`'s `SubcomposeLayout` possibly running its content block an
+  extra time that `GraphicsLayer.record()` catches). The consumer app
+  shipped without real glass on its tab bar as a result (a plain
+  translucent tint instead) rather than forcing a broken render; this is
+  real follow-up work for TBMKit itself, not forgotten.

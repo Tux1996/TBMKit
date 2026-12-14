@@ -179,6 +179,26 @@ before being treated as a bug.
   different surfaces work correctly; what's not supported is two surfaces
   wanting genuinely different *backdrop content*, which needs two separate
   containers.
+- **A real, reproducible duplicate-rendering bug was found using
+  `TBMGlassContainer` from a consuming app (2026-12-14), not reproduced
+  in this project's own showcase.** Wrapping a Material3 `Scaffold` +
+  Navigation-Compose `NavHost` in `TBMGlassContainer`'s `backdrop` slot,
+  with a `TBMFloatingTabBar` as `content`, produced a ghost copy of the
+  tab bar's own icons/labels floating roughly 150px above its correct
+  position. Isolated by toggling the container on/off with everything
+  else held constant: removing it (a plain `Box` instead) made the
+  ghost disappear entirely; confirmed via `uiautomator dump` that it
+  wasn't a duplicate *composable* (only one set of accessibility nodes
+  existed) — meaning it's a draw-layer artifact, not a recomposition
+  bug, and specifically tied to this consumer's `Scaffold`/`NavHost`
+  structure rather than this library's own simpler showcase usage. Not
+  yet root-caused (a leading theory: `Scaffold`'s internal
+  `SubcomposeLayout` may run its content block more than once per frame
+  for measurement, and `TBMGlassContainer`'s `GraphicsLayer.record()`
+  capture may be catching one of those intermediate, normally-discarded
+  passes). Real follow-up work, not forgotten: reproduce with a minimal
+  `Scaffold`+`NavHost` case inside this project's own showcase, then fix
+  at the source rather than asking every consumer to avoid `Scaffold`.
 - **`TBMGlow` draws a single rounded rect**, not an arbitrary `Shape`'s own
   outline — most real uses (buttons, cards) are rounded rects, and
   rasterizing an arbitrary `Outline` into the blur mask wasn't warranted
