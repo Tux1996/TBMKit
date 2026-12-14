@@ -4,7 +4,21 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 8: real tests for the customActions/onLongClick fixes
+## [Unreleased] — Phase 8: performance benchmarks researched and honestly deferred
+
+### Changed
+
+Researched Jetpack Macrobenchmark before writing any code (the Paparazzi
+lesson applied deliberately). Its Kotlin/AGP version requirements aren't
+the problem — the blocker is this session's environment: Google's own
+documentation states Macrobenchmark "discourage[s] running the
+benchmarks on an emulator" and "returns errors when attempting to
+measure an emulator" by design, and this environment has only an
+emulator, no physical device. Documented honestly in TASKS.md and
+`docs/limitations.md` and deferred until a physical device is available,
+rather than wiring it up for numbers Google itself says not to trust.
+
+## Phase 8: real tests for the customActions/onLongClick fixes
 
 ### Added
 

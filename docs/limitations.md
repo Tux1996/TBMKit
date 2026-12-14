@@ -224,3 +224,13 @@ before being treated as a bug.
   caught the way every phase of this project has caught them so far:
   booting an emulator, screenshotting, and comparing by eye — not by an
   automated check in `gradle check`.
+- **No performance benchmarks (navigation/scrolling/animation/glass
+  frame timing) yet, and this one isn't a toolchain problem.** Jetpack
+  Macrobenchmark is the right tool, and its own documentation is explicit
+  that it "discourage[s] running the benchmarks on an emulator" and
+  "returns errors when attempting to measure an emulator" by design —
+  this environment has only an emulator available, no physical device.
+  Setting it up here would mean either numbers Google itself says not to
+  trust, or a benchmark that fails outright. Deferred until a physical
+  device is available, not wired up for invalid emulator-only numbers.
+  See TASKS.md's Phase 8 entry for the full account.

@@ -667,7 +667,33 @@ correct — only the expanded large title needed the change.
       `subprojects` pattern, rather than four separate special cases.
       Full TalkBack verification across every remaining component is
       still open — this is real progress, not the whole pass.
-- [ ] Performance benchmarks (navigation, scrolling, animation, glass)
+- [blocked] Performance benchmarks (navigation, scrolling, animation,
+      glass) — researched before writing any code, not attempted blind
+      after the Paparazzi lesson. Jetpack Macrobenchmark
+      (`androidx.benchmark.macro`) is the real tool for exactly this —
+      frame timing for navigation transitions, scroll jank, glass blur
+      cost — and its Kotlin/AGP version floors (KGP 2.0+, which 2.1.21
+      satisfies) aren't the blocker here. **The blocker is this session's
+      environment, not a toolchain incompatibility**: Google's own
+      Macrobenchmark documentation states plainly that it "discourage[s]
+      running the benchmarks on an emulator, as they don't produce
+      performance numbers representative of the end-user experience," and
+      that it "returns errors when attempting to measure an emulator"
+      outright unless that check is explicitly suppressed. This
+      environment has only an Android emulator, no physical device — so
+      setting up Macrobenchmark here would either produce numbers Google
+      itself says not to trust, or fail by design. Deferred until a
+      physical device is available to run it on, rather than wiring it up
+      for emulator-only numbers and presenting them as real performance
+      data.
+      Not substituted with a same-session workaround: a JVM/emulator-safe
+      *micro*benchmark (`androidx.benchmark:benchmark-junit4`, measuring
+      isolated function cost rather than real frame timing) could
+      validate hot-path Kotlin code like the shape geometry math, but it
+      wouldn't actually answer this item's own question — navigation/
+      scroll/animation/glass performance is a rendering-pipeline question,
+      not a pure-function one — so it isn't claimed as a partial
+      substitute here.
 - [x] Dokka API docs — real, generated, verified, not just wired up and
       left untested. Applied the Dokka 2.x Gradle plugin
       (`org.jetbrains.dokka`, 2.3.1 — Dokka's new "DGP v2" declarative
