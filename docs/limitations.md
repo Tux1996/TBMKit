@@ -213,3 +213,14 @@ before being treated as a bug.
   weren't installed in the environment this was built in. This is a
   install-time gap, not a design decision — bump once the platform is
   available.
+- **No automated screenshot regression testing yet.** Paparazzi (the
+  standard JVM-only Android screenshot-testing library) was tried as a
+  pilot in `tbmkit-controls` and reverted — both its current stable
+  release and its newer alpha line fail identically against this
+  project's Gradle 9.5.0 wrapper with a Gradle-internal test-reporting
+  API mismatch (`TestResultsProvider.hasOutput`), confirmed by actually
+  running the tests, not just reading compatibility notes. See TASKS.md's
+  Phase 8 entry for the full account. Visual regressions are still
+  caught the way every phase of this project has caught them so far:
+  booting an emulator, screenshotting, and comparing by eye — not by an
+  automated check in `gradle check`.

@@ -1,7 +1,7 @@
 package com.techbymoe.tbmkit.showcase.layouts
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.techbymoe.tbmkit.containers.grid.TBMGridCells
 import com.techbymoe.tbmkit.containers.grid.TBMLazyVGrid
@@ -102,7 +104,8 @@ fun TBMPhotosLayoutScreen(onBack: () -> Unit) {
                             .aspectRatio(1f)
                             .fillMaxWidth()
                             .background(TBMLinearGradient(tile.colors.map { it(colors) }))
-                            .clickable(enabled = selectMode) {
+                            .semantics { contentDescription = "Photo ${index + 1}, $section" }
+                            .selectable(selected = isSelected, enabled = selectMode) {
                                 selected = if (isSelected) selected - tile.id else selected + tile.id
                             },
                     ) {

@@ -521,12 +521,74 @@ inline/collapsed title (both in this component and in the plain
 `TBMNavigationBar`) already used `headline` (Semibold), which was already
 correct — only the expanded large title needed the change.
 
-## Phase 8 — Quality assurance (ongoing, not a single pass)
+## Phase 8 — Quality assurance (ongoing, not a single pass; started 2026-12-13)
 
 - [ ] Visual reference comparison workflow + parity checklist per component
-- [ ] Screenshot regression tests
-- [ ] Full accessibility verification pass (TalkBack end-to-end, not just
-      semantics present)
+- [blocked] Screenshot regression tests — tried and reverted, not silently
+      skipped. Attempted wiring Paparazzi (Cash App's JVM-only Android
+      screenshot-testing library) into `tbmkit-controls` as a pilot:
+      applied the plugin, wrote real `TBMButton` screenshot tests
+      (styles/shapes/light/dark), and ran them. Both the latest stable
+      release (1.3.5) and the newer alpha line aimed at modern tooling
+      (2.0.0-alpha02) failed identically:
+      `'boolean ...TestResultsProvider.hasOutput(long, ...$Destination)'`
+      — a Gradle-internal test-reporting API that changed between major
+      Gradle versions. This project's Gradle wrapper is 9.5.0; Paparazzi
+      1.3.5 was built against the Gradle 8.x era, and neither it nor the
+      2.0.0-alpha line (which needs Java 21 by alpha04+, incompatible
+      with this project's JDK 17 pin) has a release that bridges both
+      constraints as of this check. Confirmed by actually running both
+      versions, not by reading changelogs alone. Fixing this properly
+      means a deliberate Gradle-version bump — exactly the kind of
+      toolchain change CLAUDE.md says to do as its own tested pass, not
+      incidentally while building a feature — so the plugin, test file,
+      and version-catalog entries were cleanly reverted (`git status`
+      confirmed no leftover state) rather than left half-wired or merged
+      with a broken `check`. Revisit once the project's own planned
+      AGP/Kotlin/Gradle upgrade (see "Deferred" below) lands, or if a
+      Paparazzi release explicitly adds Gradle 9.x support under JDK 17.
+- [partial] Accessibility verification pass — started with a real,
+      device-driven audit, not yet a full pass across all 85+ components.
+      Method: `adb shell uiautomator dump` reads the same
+      `AccessibilityNodeInfo` tree TalkBack itself consumes
+      (`content-desc`, `checkable`/`checked`, touch-target `bounds`), so
+      inspecting it is a genuine (if silent) accessibility check, not a
+      visual-only one. Audited the Phase 7 showcase screens most likely
+      to have icon-only controls (Music Player, Photos) plus the core
+      `TBMIconButton`/`TBMIcon` components' own semantics design.
+      **Two real bugs found and fixed:**
+      1. `TBMMusicPlayerLayoutScreen`'s private `TransportButton` gave
+         all three transport buttons (Previous/Play-Pause/Next) the
+         identical hardcoded description `"Transport control"` — a
+         TalkBack user would hear "Transport control, button" three
+         times with no way to tell them apart, and the play/pause
+         button's label never changed to reflect its own state. Fixed by
+         requiring a distinct `contentDescription` per call site (no
+         default, mirroring `TBMIconButton`'s own established pattern —
+         see below) and making the play/pause one read "Play"/"Pause"
+         dynamically. Verified via `uiautomator dump`: each button now
+         reports its own distinct description, and the play/pause one's
+         description flips after tapping it.
+      2. `TBMPhotosLayoutScreen`'s grid tiles had no accessibility
+         semantics at all in multi-select mode — a plain `clickable`
+         with no `contentDescription` and no selected-state signal, so a
+         TalkBack user couldn't tell one photo from another or know
+         whether it was selected. Fixed with `Modifier.selectable` (sets
+         real `checkable`/`checked` semantics, not just a label) plus a
+         `contentDescription` identifying each tile ("Photo 3,
+         Yesterday"). Verified via `uiautomator dump`:
+         `checkable="true" checked="false"` before tapping,
+         `checked="true"` after.
+      **Not a library design flaw**: `TBMIconButton` (the general-purpose
+      icon-only button every consumer app would reach for) already
+      requires `contentDescription` with no default, specifically so a
+      caller can't ship a silently inaccessible icon button — confirmed
+      by reading its source. Both bugs were in ad hoc showcase-screen
+      code that hand-rolled its own pressable instead of reusing that
+      established, safer pattern; the fix brought the screen code up to
+      the same discipline, not a library-level change. Full TalkBack
+      verification across every component is still open — this is a
+      real start, not the whole pass.
 - [ ] Performance benchmarks (navigation, scrolling, animation, glass)
 - [ ] Dokka API docs, publishing to local Maven / GitHub Packages, GitHub
       Actions CI

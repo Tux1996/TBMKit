@@ -68,9 +68,14 @@ fun TBMMusicPlayerLayoutScreen(onBack: () -> Unit) {
             }
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.xl)) {
-                TransportButton(TBMIcons.Media.SkipBackward, 32.dp) {}
-                TransportButton(if (isPlaying) TBMIcons.Media.Pause else TBMIcons.Media.Play, 56.dp, filled = true) { isPlaying = !isPlaying }
-                TransportButton(TBMIcons.Media.SkipForward, 32.dp) {}
+                TransportButton(TBMIcons.Media.SkipBackward, 32.dp, contentDescription = "Previous track") {}
+                TransportButton(
+                    if (isPlaying) TBMIcons.Media.Pause else TBMIcons.Media.Play,
+                    56.dp,
+                    filled = true,
+                    contentDescription = if (isPlaying) "Pause" else "Play",
+                ) { isPlaying = !isPlaying }
+                TransportButton(TBMIcons.Media.SkipForward, 32.dp, contentDescription = "Next track") {}
             }
 
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.sm), modifier = Modifier.fillMaxWidth()) {
@@ -82,10 +87,16 @@ fun TBMMusicPlayerLayoutScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun TransportButton(icon: com.techbymoe.tbmkit.icons.TBMIconDrawer, size: androidx.compose.ui.unit.Dp, filled: Boolean = false, onClick: () -> Unit) {
+private fun TransportButton(
+    icon: com.techbymoe.tbmkit.icons.TBMIconDrawer,
+    size: androidx.compose.ui.unit.Dp,
+    contentDescription: String,
+    filled: Boolean = false,
+    onClick: () -> Unit,
+) {
     val colors = TBMTheme.colors
     Box(
-        modifier = Modifier.size(size + 16.dp).tbmPressable(contentDescription = "Transport control", onClick = onClick),
+        modifier = Modifier.size(size + 16.dp).tbmPressable(contentDescription = contentDescription, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         TBMIcon(icon, tint = colors.label, size = size, filled = filled)

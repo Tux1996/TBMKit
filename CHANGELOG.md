@@ -4,7 +4,31 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 7d: remaining 8 Layouts screens (Phase 7 complete)
+## [Unreleased] — Phase 8: accessibility audit (started); Paparazzi tried and reverted
+
+### Fixed
+
+- `TBMMusicPlayerLayoutScreen`'s transport buttons all shared the
+  identical content description "Transport control" — fixed to distinct,
+  state-aware labels ("Previous track" / "Play"–"Pause" / "Next track").
+- `TBMPhotosLayoutScreen`'s grid tiles had no accessibility semantics in
+  multi-select mode — fixed with `Modifier.selectable` (real
+  `checkable`/`checked` state) plus a per-tile content description.
+- Both found via `adb shell uiautomator dump` reading the real
+  accessibility-node tree TalkBack consumes, not a visual check. See
+  TASKS.md's Phase 8 entry for the full account, including why neither
+  was a `TBMIconButton`/library-level flaw.
+
+### Investigated, not merged
+
+- Tried wiring Paparazzi (JVM screenshot testing) into `tbmkit-controls`
+  as a Phase 8 pilot. Both its current stable release and its newer
+  alpha line fail identically against this project's Gradle 9.5.0
+  wrapper with an internal Gradle test-reporting API mismatch. Cleanly
+  reverted (plugin, test file, version-catalog entries) rather than
+  landed half-working — see TASKS.md and docs/limitations.md.
+
+## Phase 7d: remaining 8 Layouts screens (Phase 7 complete)
 
 ### Added
 
