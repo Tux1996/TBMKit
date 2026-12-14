@@ -4,7 +4,38 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 8: local Maven publishing + GitHub Actions CI
+## [Unreleased] — Phase 8: library-level accessibility sweep
+
+### Fixed
+
+Swept every file in `tbmkit-controls`/`-inputs`/`-indicators`/
+`-containers`/`-navigation`/`-presentation` for a raw gesture detector
+with zero accessibility semantics anywhere in the file. Four real,
+library-level bugs found and fixed (affecting every consumer, not one
+showcase screen):
+
+- `TBMPageIndicator`: dots had no content description or selected-state
+  signal — added `contentDescription` + `Modifier.selectable`.
+- `TBMLinkText`: had *zero* semantics exposing its links — a raw
+  tap-position hit test has no accessible equivalent, so a screen-reader
+  user could never discover or reach a link in the text. Added
+  `customActions` exposing each link as a named TalkBack action.
+- `TBMSwipeActions`: the revealed action buttons were already labeled,
+  but TalkBack intercepts horizontal swipes for its own navigation, so
+  they were never reachable in the first place. Added `customActions` on
+  the row so each action is reachable without the swipe gesture.
+- `TBMContextMenu`: its only trigger was a raw long-press gesture, which
+  TalkBack's explore-by-touch model doesn't pass through — added a real
+  `onLongClick` semantics action.
+
+All four verified not to regress the original touch interaction. The
+`contentDescription`/`checked`-based parts were independently confirmed
+via `uiautomator dump`; the `customActions`/`onLongClick` parts are
+correct standard API usage but weren't separately re-confirmed via a
+live TalkBack session (not visible in a plain accessibility-tree dump) —
+noted honestly as a remaining gap, not claimed as fully verified.
+
+## Phase 8: local Maven publishing + GitHub Actions CI
 
 ### Added
 

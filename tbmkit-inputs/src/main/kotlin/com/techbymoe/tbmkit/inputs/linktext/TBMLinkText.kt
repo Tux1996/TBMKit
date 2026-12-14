@@ -10,6 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
@@ -57,15 +60,28 @@ fun TBMLinkText(
 
     BasicText(
         text = annotated,
-        modifier = modifier.pointerInput(links) {
-            detectTapGestures { offset ->
-                val result = layoutResult ?: return@detectTapGestures
-                val position = result.getOffsetForPosition(offset)
-                annotated.getStringAnnotations(tag = LinkAnnotationTag, start = position, end = position)
-                    .firstOrNull()
-                    ?.let { annotation -> links[annotation.item]?.invoke() }
+        modifier = modifier
+            .pointerInput(links) {
+                detectTapGestures { offset ->
+                    val result = layoutResult ?: return@detectTapGestures
+                    val position = result.getOffsetForPosition(offset)
+                    annotated.getStringAnnotations(tag = LinkAnnotationTag, start = position, end = position)
+                        .firstOrNull()
+                        ?.let { annotation -> links[annotation.item]?.invoke() }
+                }
             }
-        },
+            // A raw tap-position hit test has no accessible equivalent —
+            // TalkBack activates a focused node at its own synthetic
+            // point, not wherever the user last touched, so without this
+            // a screen-reader user would hear the whole paragraph as
+            // plain text with no way to discover or reach the links at
+            // all. Custom accessibility actions expose each one directly
+            // in TalkBack's local context menu instead.
+            .semantics {
+                customActions = links.map { (linkText, action) ->
+                    CustomAccessibilityAction(label = linkText) { action(); true }
+                }
+            },
         style = style,
         onTextLayout = { layoutResult = it },
     )

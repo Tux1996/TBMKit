@@ -586,9 +586,63 @@ correct — only the expanded large title needed the change.
       by reading its source. Both bugs were in ad hoc showcase-screen
       code that hand-rolled its own pressable instead of reusing that
       established, safer pattern; the fix brought the screen code up to
-      the same discipline, not a library-level change. Full TalkBack
-      verification across every component is still open — this is a
-      real start, not the whole pass.
+      the same discipline, not a library-level change.
+      **Second pass, this time at the library level, not showcase
+      screens**: swept every `.kt` file in `tbmkit-controls`, `-inputs`,
+      `-indicators`, `-containers`, `-navigation`, `-presentation` for a
+      raw gesture detector (`pointerInput`, `detectDragGestures`,
+      `detectTapGestures`, `draggable`, `detectHorizontalDragGestures`)
+      with zero `tbmSemantics`/`.semantics{}`/`tbmPressable` anywhere in
+      the file — a real Canvas-drawn interactive control gets *no*
+      accessibility exposure unless something explicitly adds it, unlike
+      a stock widget that gets it for free. **Four more real, library-level
+      bugs found and fixed** (these affect every consumer, not one
+      showcase screen):
+      1. `TBMPageIndicator`'s dots had a bare `clickable(role = Button)`
+         with no `contentDescription` and no selected-state — fixed with
+         `contentDescription = "Page N of M"` plus `Modifier.selectable`
+         for real `checked` semantics. Verified via `uiautomator dump`:
+         each dot reports its own "Page N of M" label, `checked` moves to
+         whichever page is tapped.
+      2. `TBMLinkText` — by far the most serious of the four — had *zero*
+         semantics exposing its links at all. Its hit-testing is a raw
+         tap-position lookup (`getOffsetForPosition`), which has no
+         accessible equivalent: TalkBack activates a focused node at its
+         own synthetic point, not wherever a sighted user last touched, so
+         a screen-reader user would have heard the whole paragraph as
+         plain text with no way to discover or reach "Terms" or "Privacy
+         Policy" at all. Fixed with `customActions` semantics exposing
+         each link as a named, directly-activatable TalkBack action.
+      3. `TBMSwipeActions` — the revealed action buttons themselves were
+         already properly labeled (`tbmPressable`), but nothing made them
+         *reachable*: TalkBack intercepts horizontal swipes for its own
+         navigation, so a screen-reader user can never perform the reveal
+         gesture in the first place. Fixed the same way as real swipe-to-
+         reveal patterns elsewhere (e.g. Gmail's archive/delete): added
+         `customActions` on the row's content so each action is reachable
+         without the swipe.
+      4. `TBMContextMenu`'s only trigger was a raw
+         `detectTapGestures(onLongPress = ...)`, which TalkBack's
+         explore-by-touch model doesn't pass through as a real long-press
+         — so the context menu had no discoverable, triggerable path for
+         a screen-reader user at all. Fixed with a real `onLongClick`
+         semantics action, which TalkBack surfaces as an explicit,
+         announced action distinct from the raw gesture.
+      All four verified not to regress the original sighted/touch
+      interaction (tapped a page dot, performed the real swipe and tapped
+      the real revealed "Delete" button, performed the real long-press —
+      all still worked exactly as before). The `customActions`/
+      `onLongClick` additions themselves are standard, correct Compose
+      semantics API usage, confirmed by successful compilation and by the
+      existing gesture paths continuing to work unmodified; unlike the
+      `contentDescription`/`checked`-based fixes above, they weren't
+      independently re-confirmed via live TalkBack interaction in this
+      pass (`uiautomator dump`'s XML doesn't surface a node's custom
+      action list the way it surfaces `content-desc`), so that's an
+      honest gap to close in a future TalkBack session, not something to
+      claim as fully verified.
+      Full TalkBack verification across every remaining component is
+      still open — this is real progress, not the whole pass.
 - [ ] Performance benchmarks (navigation, scrolling, animation, glass)
 - [x] Dokka API docs — real, generated, verified, not just wired up and
       left untested. Applied the Dokka 2.x Gradle plugin

@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.techbymoe.tbmkit.core.modifiers.tbmPressable
@@ -80,6 +83,20 @@ fun TBMSwipeActions(
             modifier = Modifier
                 .offset { IntOffset(animatedOffset.roundToInt(), 0) }
                 .background(TBMTheme.colors.background)
+                // TalkBack intercepts horizontal swipes for its own
+                // navigation, so a screen-reader user can never perform
+                // the drag gesture below to reveal the actions — without
+                // this, they'd be reachable by sighted/touch users only.
+                // Custom accessibility actions expose each one directly.
+                .semantics {
+                    customActions = trailingActions.map { action ->
+                        CustomAccessibilityAction(label = action.label) {
+                            action.onTrigger()
+                            offsetX = 0f
+                            true
+                        }
+                    }
+                }
                 .pointerInput(trailingActions) {
                     if (trailingActions.isEmpty()) return@pointerInput
                     detectHorizontalDragGestures(

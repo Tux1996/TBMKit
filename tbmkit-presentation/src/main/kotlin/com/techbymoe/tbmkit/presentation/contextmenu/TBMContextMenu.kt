@@ -10,6 +10,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
@@ -32,14 +34,29 @@ fun TBMContextMenu(
     var pressOffset by remember { mutableStateOf(IntOffset.Zero) }
 
     Box(
-        modifier = modifier.pointerInput(Unit) {
-            detectTapGestures(
-                onLongPress = { offset ->
-                    pressOffset = IntOffset(offset.x.roundToInt(), offset.y.roundToInt())
+        modifier = modifier
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onLongPress = { offset ->
+                        pressOffset = IntOffset(offset.x.roundToInt(), offset.y.roundToInt())
+                        expanded = true
+                    },
+                )
+            }
+            // TalkBack's explore-by-touch model doesn't pass through a
+            // raw long-press gesture the way a sighted user's physical
+            // touch does, so without this a screen-reader user would
+            // have no way to discover or trigger the menu at all. A real
+            // `onLongClick` semantics action gives TalkBack an explicit,
+            // announced way to invoke it instead — centered in the
+            // content's own bounds, since there's no real touch offset.
+            .semantics {
+                onLongClick("Show more options") {
+                    pressOffset = IntOffset.Zero
                     expanded = true
-                },
-            )
-        },
+                    true
+                }
+            },
     ) {
         content()
         if (expanded) {
