@@ -96,6 +96,10 @@ TBMKit/
 
 ## Documentation
 
+- **API docs**: `./gradlew :tbmkit:dokkaGenerate` builds a combined Dokka
+  HTML site for every module's public API at
+  `tbmkit/build/dokka-html/index.html` — open that file directly in a
+  browser.
 - [TASKS.md](TASKS.md) — the living component checklist and roadmap status
 - [CLAUDE.md](CLAUDE.md) — permanent project rules for anyone (human or
   agent) working on this codebase

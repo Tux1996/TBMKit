@@ -590,8 +590,41 @@ correct — only the expanded large title needed the change.
       verification across every component is still open — this is a
       real start, not the whole pass.
 - [ ] Performance benchmarks (navigation, scrolling, animation, glass)
-- [ ] Dokka API docs, publishing to local Maven / GitHub Packages, GitHub
-      Actions CI
+- [x] Dokka API docs — real, generated, verified, not just wired up and
+      left untested. Applied the Dokka 2.x Gradle plugin
+      (`org.jetbrains.dokka`, 2.3.1 — Dokka's new "DGP v2" declarative
+      model, a real rewrite from the 1.x `dokkaHtmlMultiModule` approach)
+      to all 12 feature modules plus the `:tbmkit` aggregator, which
+      collects every module's public API into one combined HTML site via
+      `dependencies { dokka(project(":tbmkit-core")) ... }` entries (one
+      per module, `tbmkit-testing` included even though it isn't
+      re-exported by the main artifact, since its API is still
+      public-facing) and `./gradlew :tbmkit:dokkaGenerate`. Verified by
+      actually opening the generated site in a browser, not just trusting
+      a successful build: the root page lists all 12 modules, and a
+      `TBMButton` page shows its real signature with every parameter
+      cross-linked to its own type (`TBMButtonStyle`, `TBMButtonShape`,
+      `TBMControlSize`) plus the full KDoc prose, exactly as a real
+      consumer would need to browse the library.
+      **Six broken KDoc cross-references found and fixed** (all
+      `[Name]`-style doc links Dokka reported as unresolvable, confirmed
+      clean by regenerating after the fix — zero warnings): a capitalized
+      `[Glass]` that needed to be `[TBMButtonStyle.Glass]`; two
+      lambda/function-parameter names (`[size]`, `[filled]`) that can't
+      be link targets at all, converted to plain prose; a case-mismatched
+      `[TBMGlassEffect]` where the real declaration is the lowercase
+      extension function `tbmGlassEffect`, converted to backtick code;
+      `[com.techbymoe.tbmkit.icons]`, a package reference (Dokka's `[]`
+      syntax only resolves declarations, not packages); and a genuinely
+      unresolvable cross-module reference from `tbmkit-core` to
+      `tbmkit-controls.TBMButton` — `tbmkit-controls` *depends on*
+      `tbmkit-core`, never the reverse, so no amount of link-syntax
+      fixing could make that resolve; rewritten as plain prose explaining
+      exactly why, rather than leaving a silently broken link or deleting
+      the cross-reference's useful context.
+      **Not done in this pass**: publishing to local Maven / GitHub
+      Packages and a GitHub Actions CI workflow — Dokka itself is real
+      and working, but packaging/CI is a separate, not-yet-started task.
 
 ## Deferred / known trade-offs (tracked, not forgotten)
 

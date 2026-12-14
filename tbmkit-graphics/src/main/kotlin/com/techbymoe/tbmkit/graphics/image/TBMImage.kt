@@ -71,7 +71,7 @@ fun TBMImage(
 
 /**
  * SwiftUI's `Image(systemName:)` — a single-color vector glyph, baseline
- * for TBMKit's own icon set ([com.techbymoe.tbmkit.icons], Phase 6) once
+ * for TBMKit's own icon set (`com.techbymoe.tbmkit.icons`, Phase 6) once
  * it exists; usable today with any [ImageVector].
  */
 @Composable

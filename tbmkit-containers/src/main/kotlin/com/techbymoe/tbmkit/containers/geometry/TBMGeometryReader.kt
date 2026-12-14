@@ -19,8 +19,8 @@ data class TBMGeometryProxy(val size: DpSize)
  * SwiftUI's `GeometryReader` — reports the container's real, rendered size
  * (via `onGloballyPositioned`, the actual layout result) rather than the
  * incoming constraints, which is what `GeometryProxy.size` means in
- * SwiftUI. [size] is `DpSize.Zero` for the first frame, before layout has
- * happened once.
+ * SwiftUI. The reported size is `DpSize.Zero` for the first frame, before
+ * layout has happened once.
  */
 @Composable
 fun TBMGeometryReader(modifier: Modifier = Modifier, content: @Composable (TBMGeometryProxy) -> Unit) {

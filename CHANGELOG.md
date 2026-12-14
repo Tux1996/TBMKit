@@ -4,7 +4,27 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 8: accessibility audit (started); Paparazzi tried and reverted
+## [Unreleased] — Phase 8: Dokka API docs
+
+### Added
+
+- Dokka 2.x (`org.jetbrains.dokka` 2.3.1) applied to all 12 feature
+  modules plus the `:tbmkit` aggregator, which combines every module's
+  public API into one HTML site via `./gradlew :tbmkit:dokkaGenerate`
+  (output: `tbmkit/build/dokka-html/index.html`). Verified by actually
+  opening the generated site — all 12 modules listed, a `TBMButton` page
+  shows its real cross-linked signature and full KDoc prose.
+- Fixed six broken KDoc cross-references Dokka's build surfaced (a
+  case/qualification mismatch, two unlinkable lambda-parameter names, a
+  package reference used where a declaration link was needed, and one
+  cross-module reference that's architecturally unresolvable since
+  `tbmkit-controls` depends on `tbmkit-core`, never the reverse — see
+  TASKS.md for the full account). Regenerating afterward showed zero
+  "Couldn't resolve link" warnings.
+- README now documents the `dokkaGenerate` command under its
+  Documentation section.
+
+## Phase 8: accessibility audit (started); Paparazzi tried and reverted
 
 ### Fixed
 

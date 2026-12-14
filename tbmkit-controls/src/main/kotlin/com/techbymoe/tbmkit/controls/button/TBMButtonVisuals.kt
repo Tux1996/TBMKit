@@ -10,7 +10,7 @@ data class TBMButtonVisuals(
 )
 
 /**
- * Resolves [style] against the live [colors] scheme. [Glass] and
+ * Resolves [style] against the live [colors] scheme. [TBMButtonStyle.Glass] and
  * [TBMButtonStyle.GlassProminent] approximate iOS 26's Liquid Glass with a
  * translucent tint rather than a real backdrop blur/refraction — the
  * sampling engine for that is Phase 6 (`tbmkit-effects`); see

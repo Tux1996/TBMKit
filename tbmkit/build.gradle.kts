@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.dokka)
 }
 
 android {
@@ -54,4 +55,28 @@ dependencies {
     api(project(":tbmkit-effects"))
     api(project(":tbmkit-animations"))
     api(project(":tbmkit-icons"))
+
+    // Phase 8: aggregate every feature module's public API (plus the
+    // test-utilities module, which isn't re-exported above but is still
+    // public-facing — see tbmkit-testing's own module doc) into one
+    // combined Dokka HTML site rather than 12 separate ones.
+    dokka(project(":tbmkit-core"))
+    dokka(project(":tbmkit-controls"))
+    dokka(project(":tbmkit-inputs"))
+    dokka(project(":tbmkit-navigation"))
+    dokka(project(":tbmkit-containers"))
+    dokka(project(":tbmkit-presentation"))
+    dokka(project(":tbmkit-indicators"))
+    dokka(project(":tbmkit-graphics"))
+    dokka(project(":tbmkit-effects"))
+    dokka(project(":tbmkit-animations"))
+    dokka(project(":tbmkit-icons"))
+    dokka(project(":tbmkit-testing"))
+}
+
+dokka {
+    dokkaPublications.html {
+        moduleName.set("TBMKit")
+        outputDirectory.set(layout.buildDirectory.dir("dokka-html"))
+    }
 }

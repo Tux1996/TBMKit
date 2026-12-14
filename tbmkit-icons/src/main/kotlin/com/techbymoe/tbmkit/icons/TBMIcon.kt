@@ -22,9 +22,10 @@ enum class TBMIconWeight(internal val strokeFraction: Float) {
 
 /**
  * A single icon's drawing routine — real vector drawing on [DrawScope]
- * (lines, arcs, paths), not a bitmap asset. [filled] switches between
- * SF Symbols' "outline" and "fill" variants where a glyph supports both;
- * icons that only make sense one way (most of them) ignore it.
+ * (lines, arcs, paths), not a bitmap asset. The `filled` parameter
+ * switches between SF Symbols' "outline" and "fill" variants where a
+ * glyph supports both; icons that only make sense one way (most of them)
+ * ignore it.
  */
 fun interface TBMIconDrawer {
     fun DrawScope.draw(color: Color, strokeWidthPx: Float, filled: Boolean)
