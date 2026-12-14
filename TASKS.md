@@ -622,9 +622,48 @@ correct — only the expanded large title needed the change.
       fixing could make that resolve; rewritten as plain prose explaining
       exactly why, rather than leaving a silently broken link or deleting
       the cross-reference's useful context.
-      **Not done in this pass**: publishing to local Maven / GitHub
-      Packages and a GitHub Actions CI workflow — Dokka itself is real
-      and working, but packaging/CI is a separate, not-yet-started task.
+- [x] Local Maven publishing — real, verified end-to-end, not just a
+      green `publishToMavenLocal`. Used AGP's own declarative
+      `android { publishing { singleVariant("release") } }` API (not the
+      older, more fragile manual `components["release"]` + nested
+      `afterEvaluate` hookup — caught and fixed that mistake in my own
+      first draft of the root `build.gradle.kts` wiring before it shipped)
+      in all 13 publishable modules, plus a `subprojects` block (same
+      pattern as the existing `verifyNoMaterialDependency` check) that
+      applies `maven-publish` and registers a `release` publication with
+      `groupId = "com.techbymoe"`, `artifactId = <module name>`, and
+      `version = "0.1.0-SNAPSHOT"` — not `1.0.0`, the spec's own example
+      version, because that number should mean the library is actually
+      done, and Phase 8 isn't finished yet.
+      `./gradlew publishToMavenLocal` produces real `.aar`/`.pom`/
+      `.module` files under `~/.m2/repository/com/techbymoe/` for all 13
+      modules. Verified beyond that with a genuine end-to-end smoke test:
+      built a completely separate, throwaway Android app project (outside
+      this repo) whose only TBMKit dependency is
+      `implementation("com.techbymoe:tbmkit:0.1.0-SNAPSHOT")` — the exact
+      line the README's own usage example gives, resolved only against
+      `mavenLocal()` — with real Kotlin code calling `TBMTheme`/
+      `TBMButton`/`TBMButtonStyle` with no direct dependency on any
+      sub-module. It compiled clean, confirming the `:tbmkit` aggregator's
+      `api` re-exports genuinely work for an outside consumer, not just
+      within this multi-module build where everything is already on the
+      same classpath.
+      GitHub Packages/Maven Central publishing isn't configured — there's
+      no real repository or credentials to publish to yet; the spec's own
+      format is honored today via `mavenLocal()`, and adding a remote
+      `repositories { maven { ... } }` target is the only change needed
+      once a real destination exists.
+- [x] GitHub Actions CI — a real workflow file
+      (`.github/workflows/ci.yml`) that runs `./gradlew check` (Android
+      Lint, the Material-dependency guard, every module's unit tests) on
+      every push to `main` and every pull request, with JDK 17 (matching
+      this project's pin) and a lint/test-report upload on failure.
+      **Honest limitation**: this repo has no GitHub remote yet (`git
+      remote -v` is empty), so the workflow has never actually run on
+      GitHub's own runners — only the underlying `./gradlew check`
+      command it invokes has been verified, repeatedly, on this machine.
+      The workflow is dormant groundwork, not a verified-green CI run,
+      until this project is pushed to a real GitHub repository.
 
 ## Deferred / known trade-offs (tracked, not forgotten)
 

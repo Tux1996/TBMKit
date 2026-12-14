@@ -4,7 +4,28 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 8: Dokka API docs
+## [Unreleased] — Phase 8: local Maven publishing + GitHub Actions CI
+
+### Added
+
+- Real local Maven publishing for all 13 modules: AGP's own
+  `android { publishing { singleVariant("release") } }` plus a
+  `maven-publish` publication (`groupId = "com.techbymoe"`, version
+  `0.1.0-SNAPSHOT`) wired through the root `build.gradle.kts`, the same
+  `subprojects` pattern the Material-dependency guard already uses.
+  `./gradlew publishToMavenLocal` produces real `.aar`/`.pom`/`.module`
+  files. Verified end-to-end with a genuine throwaway consumer app
+  (outside this repo) depending only on
+  `implementation("com.techbymoe:tbmkit:0.1.0-SNAPSHOT")` — compiled
+  clean using `TBMTheme`/`TBMButton` with no direct sub-module
+  dependency, confirming the aggregator's `api` re-exports really work
+  for an outside consumer.
+- `.github/workflows/ci.yml`: runs `./gradlew check` on push/PR with
+  JDK 17. Dormant until this repo has a real GitHub remote — the
+  underlying command is verified, the workflow itself hasn't run on
+  GitHub's own runners yet.
+
+## Phase 8: Dokka API docs
 
 ### Added
 

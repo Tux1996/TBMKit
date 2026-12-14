@@ -1,3 +1,6 @@
+import org.gradle.api.publish.PublishingExtension
+import org.gradle.api.publish.maven.MavenPublication
+
 plugins {
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
@@ -43,5 +46,43 @@ subprojects {
             }
         }
         tasks.findByName("check")?.dependsOn(verifyTask)
+    }
+}
+
+// Phase 8: local Maven publishing, so `implementation("com.techbymoe:tbmkit:$tbmkitVersion")`
+// (section 25 of the spec) is something a consumer can actually resolve —
+// against mavenLocal() today, against GitHub Packages/Maven Central once
+// this project has a real repository and credentials to publish to (not
+// configured here, since there's no remote to publish to yet; adding a
+// `repositories { maven { ... } }` block pointing at a real destination
+// is the only change needed once one exists).
+//
+// 0.1.0-SNAPSHOT, not 1.0.0: the spec's own dependency example uses
+// 1.0.0, but that number should mean "this is actually done" — Phase 8
+// (QA) is still in progress (see TASKS.md), so claiming a 1.0.0 release
+// now would overstate where the library really is.
+val tbmkitVersion = "0.1.0-SNAPSHOT"
+
+subprojects {
+    plugins.withId("com.android.library") {
+        apply(plugin = "maven-publish")
+        afterEvaluate {
+            // Each module's own `android { publishing { singleVariant("release") } }`
+            // (AGP's own declarative publishing API, not a manual
+            // `components["release"]` lookup) registers the "release"
+            // software component synchronously during evaluation, so by
+            // the time this single `afterEvaluate` runs, it already
+            // exists — no further nesting needed.
+            extensions.configure<PublishingExtension> {
+                publications {
+                    create<MavenPublication>("release") {
+                        from(components["release"])
+                        groupId = "com.techbymoe"
+                        artifactId = project.name
+                        version = tbmkitVersion
+                    }
+                }
+            }
+        }
     }
 }

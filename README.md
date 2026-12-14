@@ -44,11 +44,16 @@ native Android platform.
 - Kotlin 2.1.21, Jetpack Compose 1.7.6, AGP 8.13.2 (see
   [CLAUDE.md](CLAUDE.md) for why these specific versions)
 
-## Getting started (once published)
+## Getting started
+
+Not on Maven Central or GitHub Packages yet — only published locally so
+far. Run `./gradlew publishToMavenLocal` from this repo, add `mavenLocal()`
+to your own project's `dependencyResolutionManagement { repositories { } }`,
+then depend on the pre-1.0 version actually published today:
 
 ```kotlin
 dependencies {
-    implementation("com.techbymoe:tbmkit:1.0.0")
+    implementation("com.techbymoe:tbmkit:0.1.0-SNAPSHOT")
 }
 ```
 
@@ -62,8 +67,11 @@ TBMTheme(
 }
 ```
 
-Not published to Maven Central yet — local-build-and-depend-on-the-module
-is the only path during Phase 1–7.
+(`0.1.0-SNAPSHOT`, not the `1.0.0` the dependency coordinate format is
+modeled on — that version is reserved for when Phase 8 is actually
+finished. Verified end-to-end: a separate throwaway Android app with only
+this dependency, resolved from `mavenLocal()`, compiled clean using
+`TBMTheme`/`TBMButton`.)
 
 ## Building locally
 
