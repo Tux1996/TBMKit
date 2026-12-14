@@ -631,16 +631,40 @@ correct — only the expanded large title needed the change.
       All four verified not to regress the original sighted/touch
       interaction (tapped a page dot, performed the real swipe and tapped
       the real revealed "Delete" button, performed the real long-press —
-      all still worked exactly as before). The `customActions`/
-      `onLongClick` additions themselves are standard, correct Compose
-      semantics API usage, confirmed by successful compilation and by the
-      existing gesture paths continuing to work unmodified; unlike the
-      `contentDescription`/`checked`-based fixes above, they weren't
-      independently re-confirmed via live TalkBack interaction in this
-      pass (`uiautomator dump`'s XML doesn't surface a node's custom
-      action list the way it surfaces `content-desc`), so that's an
-      honest gap to close in a future TalkBack session, not something to
-      claim as fully verified.
+      all still worked exactly as before).
+      **The `uiautomator`-gap closed with real, permanent tests, not left
+      as "trust the API usage":** `adb shell uiautomator dump` can't see a
+      node's `customActions`/`onLongClick` the way it sees `content-desc`,
+      so these four fixes got genuine automated regression tests instead —
+      `TBMPageIndicatorTest`, `TBMLinkTextTest`, `TBMSwipeActionsTest`,
+      `TBMContextMenuTest`, one per affected module, using Compose's own
+      semantics testing API (`createComposeRule()` + walking the real
+      `SemanticsNode` tree for `SemanticsActions.CustomActions`/
+      `OnLongClick`) under Robolectric — already proven to work in this
+      project, unlike Paparazzi. Each test doesn't just check the action
+      exists; it *invokes* it and asserts the real callback fires, so a
+      future regression that silently drops the semantics (not just one
+      that changes a label) would be caught too.
+      **Proved the tests actually catch what they claim to, not just that
+      they pass against the current code**: temporarily reverted
+      `TBMLinkText.kt` to its pre-fix version and re-ran
+      `TBMLinkTextTest` — it failed with a real `AssertionError`, not a
+      false positive — then restored the fix and confirmed it passed
+      again, both via `git diff` showing zero drift from the committed
+      version.
+      **A real, if minor, test-infrastructure bug surfaced building
+      these, fixed in the same pass**: `createComposeRule()` needs a real
+      hosted `Activity`, and Robolectric fails to resolve one specifically
+      under the `release` unit-test variant (a known Robolectric/AGP
+      manifest-merge quirk, not a flaw in the test or the fix) — so these
+      four tests live in `src/testDebug/...`, debug-only, the standard way
+      to scope a test to one build type. That in turn left 3 modules'
+      `src/test` genuinely empty for the release variant, which Gradle's
+      `failOnNoDiscoveredTests` default treats as a hard failure rather
+      than the legitimate "nothing to test here" state it actually is —
+      fixed by disabling that check specifically for `testReleaseUnitTest`
+      across the project, in the root `build.gradle.kts`'s existing
+      `subprojects` pattern, rather than four separate special cases.
       Full TalkBack verification across every remaining component is
       still open — this is real progress, not the whole pass.
 - [ ] Performance benchmarks (navigation, scrolling, animation, glass)

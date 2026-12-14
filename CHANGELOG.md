@@ -4,7 +4,33 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
-## [Unreleased] — Phase 8: library-level accessibility sweep
+## [Unreleased] — Phase 8: real tests for the customActions/onLongClick fixes
+
+### Added
+
+Closed a gap from the previous accessibility sweep: `uiautomator dump`
+can't see a node's `customActions`/`onLongClick`, so those four fixes
+were only confirmed by correct API usage, not independently verified.
+Added real, permanent regression tests instead — `TBMPageIndicatorTest`,
+`TBMLinkTextTest`, `TBMSwipeActionsTest`, `TBMContextMenuTest` — using
+Compose's own semantics testing API under Robolectric (walks the real
+`SemanticsNode` tree, invokes the action, asserts the callback fires).
+Proved they actually catch regressions: temporarily reverted
+`TBMLinkText.kt` to its pre-fix state, confirmed `TBMLinkTextTest` failed
+with a real assertion error, then restored the fix and confirmed it
+passed again.
+
+### Fixed
+
+`createComposeRule()` needs a real Activity, and Robolectric fails to
+resolve one specifically under the `release` unit-test variant (a known
+Robolectric/AGP manifest-merge quirk). Scoped the four new tests to
+`src/testDebug/...`, which in turn left 3 modules' `src/test` genuinely
+empty for the release variant — fixed by disabling
+`failOnNoDiscoveredTests` for `testReleaseUnitTest` specifically, in the
+root `build.gradle.kts`.
+
+## Phase 8: library-level accessibility sweep
 
 ### Fixed
 

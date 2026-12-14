@@ -1,5 +1,6 @@
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.tasks.testing.Test
 
 plugins {
     alias(libs.plugins.android.application) apply false
@@ -62,6 +63,21 @@ subprojects {
 // (QA) is still in progress (see TASKS.md), so claiming a 1.0.0 release
 // now would overstate where the library really is.
 val tbmkitVersion = "0.1.0-SNAPSHOT"
+
+// Phase 8's new accessibility regression tests (createComposeRule, which
+// needs a real Activity) hit a known Robolectric quirk under the
+// *release* unit-test variant specifically — see TASKS.md — so they live
+// in `src/testDebug/...`, debug-only. That leaves a few modules' `src/test`
+// genuinely empty for the release variant, which Gradle's default
+// `failOnNoDiscoveredTests` treats as a hard failure rather than the
+// legitimate "nothing to test here" state it actually is.
+subprojects {
+    tasks.withType<Test>().configureEach {
+        if (name == "testReleaseUnitTest") {
+            failOnNoDiscoveredTests = false
+        }
+    }
+}
 
 subprojects {
     plugins.withId("com.android.library") {
