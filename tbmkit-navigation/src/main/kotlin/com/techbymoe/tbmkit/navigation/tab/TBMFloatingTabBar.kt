@@ -33,6 +33,12 @@ import com.techbymoe.tbmkit.effects.material.TBMMaterialThickness
  * can be any color behind it) typically wants a fixed dark glass tint
  * and a white-based selected highlight instead of theme-accent ones,
  * the same way a real iOS app's scanner screen does.
+ *
+ * [horizontalArrangement] defaults to compact, wrap-content spacing
+ * (the bar sizes itself to its tabs). Pass a `modifier` of
+ * `Modifier.fillMaxWidth()` with [Arrangement.SpaceEvenly] when the bar
+ * should instead stretch edge-to-edge to match other full-width chrome
+ * above it — e.g. a screen's own control row or zoom slider.
  */
 @Composable
 fun <T> TBMFloatingTabBar(
@@ -42,6 +48,7 @@ fun <T> TBMFloatingTabBar(
     modifier: Modifier = Modifier,
     glassTint: Color = TBMTheme.colors.secondaryBackground,
     selectedTint: Color = TBMTheme.colors.accent,
+    horizontalArrangement: Arrangement.Horizontal = Arrangement.spacedBy(TBMTheme.spacing.xxs),
 ) {
     val colors = TBMTheme.colors
     Row(
@@ -49,7 +56,7 @@ fun <T> TBMFloatingTabBar(
             .shadow(elevation = 8.dp, shape = TBMTheme.shapes.capsule, clip = false)
             .tbmGlassEffect(shape = TBMTheme.shapes.capsule, thickness = TBMMaterialThickness.Regular, tint = glassTint)
             .padding(horizontal = TBMTheme.spacing.xs, vertical = TBMTheme.spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.xxs),
+        horizontalArrangement = horizontalArrangement,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEach { item ->
