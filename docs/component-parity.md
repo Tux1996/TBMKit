@@ -28,7 +28,7 @@ exercised and interacted with on an emulator (so it's known to actually
 work, not just compile), but never checked against a real reference
 photo.
 
-**Honest count as of Phase 8 (2026-12-14): one core component and two
+**Honest count as of Phase 8 (2026-12-14): two core components and two
 full layout compositions have ever been through a real comparison.**
 Everything else in the 85+ component library is "Built to spec." That's
 not a failure — the spec's own roadmap always treated this as an
@@ -37,9 +37,9 @@ reference screenshots for side-by-side comparison") — but a checklist
 that implied broader coverage than that would be exactly the kind of
 unsupported parity claim section 22 says not to make.
 
-## The three real comparisons performed so far
+## The real comparisons performed so far
 
-### 1. `TBMLargeTitleNavigationBar` — title weight (the only core *component*-level verification)
+### 1. `TBMLargeTitleNavigationBar` — title weight
 
 The user supplied a real iOS Settings screenshot. Comparing it against
 TBMKit's own large-title header showed the title reading visibly
@@ -55,7 +55,27 @@ title specifically in `TBMLargeTitleNavigationBar`, not by changing the
 shared `largeTitle` token other call sites rely on for its correct
 HIG-Regular behavior.
 
-### 2. Smart Home dashboard layout
+### 2. `TBMSection` — edge-to-edge card instead of an inset margin
+
+A real iOS Settings screenshot, supplied specifically to check this,
+showed every grouped card with a visible margin on both sides against
+the screen edge. TBMKit's own render had the same cards running
+genuinely edge-to-edge, with no margin at all. Root cause: `TBMList`'s
+own `Inset`/`InsetGrouped` styles already compute a correct horizontal
+margin, but that logic lives in `TBMList`, not in `TBMSection` —
+`TBMSection` relied on whatever surrounding `LazyColumn` placed it to
+provide the margin via its own `contentPadding`, and none of its actual
+call sites (several showcase layout screens' own ad-hoc `LazyColumn`s,
+and `TBMForm`'s default `contentPadding`, which is vertical-only) ever
+did. Fixed inside `TBMSection` itself rather than patching each call
+site, so every screen using it — including ones not spot-checked here —
+is correct by construction rather than by having remembered to add the
+margin again. The same real screenshot separately prompted a look at row
+height, raising `TBMListRow`'s minimum from the bare 44dp HIG touch
+target to 52dp, closer to how a real Settings row with its icon badge
+actually renders.
+
+### 3. Smart Home dashboard layout
 
 Built directly against a real Home app screenshot the user supplied
 (status chips, room sections, accessory tiles, the exact "No Response"
@@ -65,7 +85,7 @@ app "probably" looks like. This is a composition of several components
 single component in isolation, so it's tracked here as a layout-level
 case study rather than a row in the table below.
 
-### 3. Notes layout + its "True Notes" folder-menu sheet
+### 4. Notes layout + its "True Notes" folder-menu sheet
 
 Same approach, against two real Notes app screenshots (the Folders root
 screen and its folder-context-menu sheet) — including matching the
@@ -75,9 +95,9 @@ component) didn't match the reference's notification-card layout
 closely enough to reuse as-is, so a purpose-built card was used instead
 rather than forcing the existing component to fit.
 
-A fourth, smaller case — the Settings layout's profile-row avatar shape
+A fifth, smaller case — the Settings layout's profile-row avatar shape
 (circle vs. the real iOS rounded square) — was also user-caught from a
-real screenshot and fixed, but is folded into case study 3's spirit
+real screenshot and fixed, but is folded into case study 4's spirit
 rather than broken out separately.
 
 ## How to add a real verification
@@ -133,7 +153,7 @@ not independently compared · **—** not applicable to this component.
 | `TBMTabBar` / `TBMFloatingTabBar` | • | • | • | • | • | • | • | • |
 | `TBMBreadcrumb` | • | • | • | • | • | • | • | — |
 | `TBMCard` / `TBMGroupBox` | • | • | • | — | — | • | • | — |
-| `TBMListRow` / `TBMSection` | • | • | • | • | • | • | • | — |
+| `TBMListRow` / `TBMSection` | • | ✓ | • | • | • | • | • | — |
 | `TBMSwipeActions` | • | • | • | • | • | ✓¹ | • | — |
 | `TBMRefreshControl` | • | • | • | — | • | • | • | — |
 | `TBMReorderableList` | • | • | • | • | • | ✓¹ | • | — |
@@ -151,7 +171,8 @@ not independently compared · **—** not applicable to this component.
 | `TBMVibrancy` / `TBMReflection` | • | — | • | — | • | — | • | • |
 | `TBMBlurFade` / named transitions | • | — | — | — | • | — | • | — |
 | `TBMHaptics` | — | — | — | — | ✓² | — | — | — |
-| `TBMIcons` (85 of a 150+ target) | • | • | • | — | — | • | • | — |
+| `TBMIcons` (85 hand-drawn) | • | • | • | — | — | • | • | — |
+| `TBMSymbols` (5,579 real Tabler icons) | • | • | • | — | — | • | • | — |
 
 ¹ Accessibility semantics (content description, selected/checked state,
 or custom actions) independently confirmed via `uiautomator dump` or a

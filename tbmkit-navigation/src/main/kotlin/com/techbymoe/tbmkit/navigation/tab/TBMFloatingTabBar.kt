@@ -2,7 +2,7 @@ package com.techbymoe.tbmkit.navigation.tab
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -13,10 +13,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.techbymoe.tbmkit.core.modifiers.tbmPressable
+import com.techbymoe.tbmkit.core.text.TBMText
 import com.techbymoe.tbmkit.core.theme.TBMTheme
 
 /**
- * The iOS 18+ floating pill tab bar — icon-only tabs on a translucent
+ * The iOS 18+ floating pill tab bar — icon + label tabs on a translucent
  * capsule surface, inset from the screen edges rather than docked flush
  * like [TBMTabBar]. The translucency is a flat color overlay, the same
  * approximation `TBMButtonStyle.Glass` uses, pending a real backdrop-blur
@@ -35,21 +36,27 @@ fun <T> TBMFloatingTabBar(
             .shadow(elevation = 8.dp, shape = TBMTheme.shapes.capsule, clip = false)
             .clip(TBMTheme.shapes.capsule)
             .background(colors.secondaryBackground.copy(alpha = 0.92f))
-            .padding(horizontal = TBMTheme.spacing.sm, vertical = TBMTheme.spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.xs),
+            .padding(horizontal = TBMTheme.spacing.xs, vertical = TBMTheme.spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         items.forEach { item ->
             val isSelected = item.value == selected
-            Box(
+            Column(
                 modifier = Modifier
                     .clip(TBMTheme.shapes.capsule)
                     .background(if (isSelected) colors.accent.copy(alpha = 0.15f) else Color.Transparent)
                     .tbmPressable(contentDescription = item.label, onClick = { onSelectedChange(item.value) })
-                    .padding(horizontal = TBMTheme.spacing.md, vertical = TBMTheme.spacing.sm),
-                contentAlignment = Alignment.Center,
+                    .padding(horizontal = TBMTheme.spacing.sm, vertical = TBMTheme.spacing.xs),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(1.dp),
             ) {
                 item.icon(isSelected)
+                TBMText(
+                    text = item.label,
+                    style = TBMTheme.typography.caption2,
+                    color = if (isSelected) colors.accent else colors.secondaryLabel,
+                )
             }
         }
     }

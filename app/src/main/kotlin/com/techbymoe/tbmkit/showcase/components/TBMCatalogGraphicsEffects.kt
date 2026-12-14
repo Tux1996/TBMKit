@@ -1,7 +1,10 @@
 package com.techbymoe.tbmkit.showcase.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -30,7 +33,9 @@ import com.techbymoe.tbmkit.graphics.gradient.TBMLinearGradient
 import com.techbymoe.tbmkit.graphics.gradient.TBMMeshGradient
 import com.techbymoe.tbmkit.graphics.shapes.TBMRoundedRectangle
 import com.techbymoe.tbmkit.icons.TBMIcon
+import com.techbymoe.tbmkit.icons.TBMIconWeight
 import com.techbymoe.tbmkit.icons.TBMIcons
+import com.techbymoe.tbmkit.icons.TBMSymbols
 
 internal val GraphicsCatalogEntries: List<TBMComponentCatalogEntry> = listOf(
     TBMComponentCatalogEntry(
@@ -203,6 +208,44 @@ internal val AnimationsCatalogEntries: List<TBMComponentCatalogEntry> = listOf(
         preview = {
             val haptics = rememberTBMHaptics()
             TBMButton(text = "Success haptic", style = TBMButtonStyle.Bordered, onClick = { haptics.perform(TBMHapticStyle.Success) })
+        },
+    ),
+    TBMComponentCatalogEntry(
+        id = "symbols",
+        name = "TBMSymbols",
+        category = "Graphics",
+        description = "TBMKit's complete icon system — real Tabler Icons vector path data (MIT licensed), not a hand-illustrated subset. Type-safe (TBMSymbols.Heart) and SwiftUI-string (TBMIcon(\"heart.fill\")) lookup both resolve to the same TBMVectorIcon.",
+        usageCode = """
+            TBMIcon(TBMSymbols.Heart, filled = true, tint = colors.systemPink)
+            TBMIcon("circle-check.fill", size = 28.dp)
+        """.trimIndent(),
+        accessibilityNotes = "Purely decorative by default (no contentDescription) — pass one explicitly when an icon is the only label for an action, the same rule TBMIconButton already enforces.",
+        preview = {
+            val colors = TBMTheme.colors
+            val symbols = listOf(
+                TBMSymbols.Heart, TBMSymbols.Search, TBMSymbols.Check,
+                TBMSymbols.CircleCheck, TBMSymbols.Settings, TBMSymbols.Star,
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(TBMTheme.spacing.md)) {
+                TBMText("Outline", style = TBMTheme.typography.footnote, color = colors.secondaryLabel)
+                Row(horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.lg)) {
+                    symbols.forEach { TBMIcon(it, size = 28.dp, tint = colors.label) }
+                }
+                TBMText("Filled", style = TBMTheme.typography.footnote, color = colors.secondaryLabel)
+                Row(horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.lg)) {
+                    symbols.forEach { TBMIcon(it, size = 28.dp, filled = true, tint = colors.systemBlue) }
+                }
+                TBMText("Weights (UltraLight → Black), outline Heart", style = TBMTheme.typography.footnote, color = colors.secondaryLabel)
+                Row(horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.md)) {
+                    TBMIconWeight.entries.forEach { w -> TBMIcon(TBMSymbols.Heart, size = 26.dp, weight = w, tint = colors.systemRed) }
+                }
+                val openGallery = LocalTBMSymbolsGalleryOpener.current
+                TBMButton(
+                    text = "Browse all ${TBMSymbols.byName.size} icons",
+                    style = TBMButtonStyle.Bordered,
+                    onClick = openGallery,
+                )
+            }
         },
     ),
 )

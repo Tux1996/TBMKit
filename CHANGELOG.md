@@ -4,6 +4,68 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — TBMSymbols: the complete Tabler Icons library
+
+### Added
+
+`TBMSymbols` — TBMKit's complete icon system, 5,579 real Tabler Icons
+(MIT licensed, see [NOTICE.md](NOTICE.md)) across 41 categories, 1,373
+with a distinct filled variant, generated from genuine SVG vector path
+data rather than hand-illustrated or vendored as bitmaps/fonts. Both
+type-safe (`TBMSymbols.Heart`) and SwiftUI-string
+(`TBMIcon("heart.fill")`) lookup forms work, backed by the same
+`TBMVectorIcon`, which implements the existing `TBMIconDrawer` interface
+directly — a drop-in for `TBMIcon(icon = ...)` with zero changes to that
+composable. `TBMIconWeight` grew from 4 to SF Symbols' full 9 steps
+(UltraLight→Black) without changing the 4 original fractions.
+
+[tools/generate_tbmsymbols.py](tools/generate_tbmsymbols.py) is the
+requested development-time generator: given a local Tabler Icons
+checkout, it regenerates the whole `icons/symbols/generated/` directory
+and the `TBMSymbols` facade from scratch every run.
+
+A searchable gallery (live search across all 5,579 names, a
+size/weight/filled customization sheet, copy-to-clipboard generated
+code) lives in the showcase app's Components tab, reachable from
+TBMSymbols' own catalog entry. The Settings layout screen now mixes
+TBMIcons and TBMSymbols icons side by side, demonstrating real
+interoperability rather than a wholesale migration — TBMIcons (the
+original 81 hand-drawn icons) was deliberately kept as its own, separate
+catalog.
+
+Verification here means: the rendering pipeline (PathParser-based,
+confirmed against the actual compiled `ui-graphics` jar before writing
+any generator code) was proven on a hand-picked pilot batch covering
+simple lines, a complex multi-arc gear, multi-path icons, and an
+outline/filled pair with different geometry — then spot-checked broadly
+on-device afterward across a diverse real slice of the generated set,
+not individually verified icon-by-icon across all 5,579.
+
+### Fixed
+
+`TBMSection` (and `TBMSettingsGroup`, `TBMForm`'s `Section` usage) now
+insets its card with a real margin on both sides, matching iOS's actual
+inset-grouped list style — it was rendering edge-to-edge, caught by
+comparing directly against a real iOS Settings screenshot rather than
+this project's own prior renders. The fix lives in `TBMSection` itself
+(not each call site's surrounding list), so it's correct everywhere the
+component is used, including the ad-hoc `LazyColumn`s several showcase
+layout screens build instead of going through `TBMForm`.
+
+`TBMListRow`'s minimum height grew from 44dp to 52dp, matching how a
+real iOS Settings row (with its 29dp icon badge and surrounding padding)
+actually renders rather than the bare HIG touch-target minimum —
+`TBMSettingsRow` inherits this automatically, since it's built on
+`TBMListRow`.
+
+The showcase app's own bottom navigation now uses `TBMFloatingTabBar`
+(spec section 7's floating glass tab bar) instead of `TBMTabView`'s
+docked-flush `TBMTabBar`, inset from both screen edges in its own bottom
+strip. `TBMFloatingTabBar` itself gained icon+label rendering (it was
+icon-only before, which would have silently dropped every tab's text
+label the moment the showcase switched to it) — a real gap worth fixing
+regardless, since real iOS floating tab bars show labels too.
+
 ## [Unreleased] — Phase 3: TBMRefreshControl and TBMReorderableList
 
 ### Added

@@ -196,6 +196,31 @@ reach for when that look is what's wanted. `TBMTable` assumes equal-width
 columns; reach for `TBMGrid` when columns need to size to their own
 content instead.
 
+**Real bug caught by direct comparison to an actual iOS screenshot**
+(not this project's own prior renders): `TBMSection`'s card was rendering
+edge-to-edge, with no margin on either side, in every screen that used
+it — `TBMList`'s own `Inset`/`InsetGrouped` styles already applied a
+correct horizontal margin via their `LazyColumn`'s `contentPadding` (see
+above), but `TBMSection` relied on whatever surrounding container it was
+placed in to provide that margin, and nothing did. Fixed inside
+`TBMSection` itself, not at each call site, so it's correct in `TBMForm`
+and in the several showcase layout screens (Settings, Notes, Contacts,
+...) that build their own `LazyColumn` of `TBMSection`s directly instead.
+
+Separately, `TBMListRow`'s minimum height grew from 44dp (the bare HIG
+touch-target minimum) to 52dp, matching how a real iOS Settings row with
+its 29dp icon badge actually renders — `TBMSettingsRow` inherits this
+for free, since it's built on `TBMListRow`.
+
+The showcase app's own bottom navigation was switched from `TBMTabView`
+(which hardcodes the docked-flush `TBMTabBar`) to `TBMFloatingTabBar`,
+composed directly in its own inset bottom strip. Doing this surfaced a
+real gap in `TBMFloatingTabBar` itself: it only rendered an icon, no
+label, so switching to it would have silently dropped every tab's text —
+fixed by adding icon+label rendering to the component, matching how real
+iOS floating tab bars actually look, rather than leaving the showcase
+with icon-only tabs to work around it.
+
 ## Phase 4 — Navigation ✅
 
 - [x] TBMNavigationStack (real push/pop, `AnimatedContent` slide
@@ -301,11 +326,56 @@ code comment.
       Compose Animation's own experimental `SharedTransitionLayout`)
 - [x] TBMHaptics (selection/light/medium/heavy/soft/rigid/success/warning/error
       via real `VibrationEffect` amplitude/duration control)
-- [x] TBMIcons — **81 icons** across all 16 required categories, drawn as
-      real vector geometry (lines/arcs/paths on `Canvas`, not bitmaps),
-      with a weight scale (`TBMIconWeight`) and outline/filled variants
-      where a glyph supports both. Not yet the full 150+ target — see
-      "Deferred" below.
+- [x] TBMIcons — **81 hand-drawn icons** across all 16 required categories,
+      real vector geometry (lines/arcs/paths on `Canvas`, not bitmaps).
+      Kept as-is alongside TBMSymbols below, not superseded by it.
+- [x] **TBMSymbols — the complete Tabler Icons library, 5,579 icons across
+      41 categories (1,373 with a distinct filled variant), MIT licensed
+      (see [NOTICE.md](NOTICE.md)).** Real vector path data, not a
+      bitmap/font asset and not a hand-illustrated subset: each icon's raw
+      SVG `d` path data is baked into a generated Kotlin string constant,
+      parsed exactly once at first use by Compose UI's own public
+      `androidx.compose.ui.graphics.vector.PathParser` (confirmed via a
+      disassembled `ui-graphics` jar before committing to this design —
+      no reimplementation of the SVG path grammar was needed, including
+      its elliptical-arc command, which Tabler's rounder shapes lean on
+      heavily). `TBMVectorIcon` implements the existing `TBMIconDrawer`
+      interface directly, so it's a drop-in anywhere `TBMIcon(icon = ...)`
+      already works, with zero changes to that composable.
+    - Type-safe (`TBMSymbols.Heart`) and SwiftUI-string
+      (`TBMIcon("heart.fill")`) lookup both resolve to the same
+      `TBMVectorIcon`, backed by a `byName` map.
+    - `TBMIconWeight` expanded from 4 to SF Symbols' full 9 steps
+      (UltraLight→Black) — the 4 original fractions are unchanged, so
+      no existing hand-drawn icon's rendering shifted.
+    - [tools/generate_tbmsymbols.py](tools/generate_tbmsymbols.py) is the
+      requested "development-time generator for future Tabler updates":
+      given a local Tabler Icons checkout, it regenerates
+      `icons/symbols/generated/TBMSymbolsData*.kt` (one file per Tabler
+      category) and the `TBMSymbols` facade from scratch every run, so
+      generated output never drifts from whatever Tabler version it was
+      last pointed at.
+    - A searchable gallery (spec section 21's own ask) lives in the
+      showcase app's Components tab — live search across all 5,579 names,
+      a live size/weight/filled customization sheet, and a real
+      clipboard-copy of the generated `TBMIcon(...)` call, confirmed via
+      Android's own clipboard-preview popup, not just "the button exists."
+    - **Honest verification scope:** the generator's correctness was
+      proven on a hand-picked pilot batch first (simple lines, a
+      multi-arc gear, multi-path icons, an outline/filled pair with
+      different geometry) before running it on the real, full 6,952-file
+      Tabler source — then spot-checked broadly on-device afterward
+      (an alphabetically-first slice, a `search`-filtered brand logo, a
+      settings screen using both TBMIcons and TBMSymbols side by side).
+      That is not the same as having looked at all 5,579 generated icons
+      individually; nothing here claims otherwise.
+    - Compile time for the full generated catalog: 15s for
+      `:tbmkit-icons:compileDebugKotlin` alone, measured directly rather
+      than assumed, since a few thousand generated declarations was a
+      real, open compile-time question before this was attempted.
+    - TBMIcons (the original 81) was deliberately left as its own,
+      separate catalog rather than merged into or replaced by TBMSymbols
+      — both exist, and both work through the same `TBMIcon` composable.
 - [x] TBMProgressView / TBMLinearProgress / TBMCircularProgress / TBMSpinner /
       TBMActivityIndicator (the classic twelve-tick UIKit spinner, visually
       distinct from TBMSpinner's modern thin-arc look)
@@ -848,12 +918,14 @@ correct — only the expanded large title needed the change.
 - **Reduced transparency**: no Android system-wide signal exists;
   `TBMTheme`'s flag defaults to `false` until an app wires its own
   setting to it.
-- **TBMIcons is at 81 icons, not the spec's 150+ target.** Every category
-  the spec lists has real, working icons (not placeholders), but several
-  have only 3-6 entries rather than a deep set. Extending an existing
-  category (or adding a new glyph anywhere) is additive — it doesn't touch
-  `TBMIcon`'s rendering pipeline or the `TBMIcons` object's shape, just adds
-  another `TBMIconDrawer` val and a line in `TBMIcons`.
+- **TBMIcons (the hand-drawn set) is at 81 icons, not the spec's 150+
+  target** — though the spec's own 150+ target is now covered many times
+  over by TBMSymbols' 5,579 real Tabler icons, added after this note was
+  first written. Extending TBMIcons itself is still additive and
+  low-risk whenever a hand-drawn glyph specifically is wanted (it doesn't
+  touch `TBMIcon`'s rendering pipeline or the `TBMIcons` object's shape,
+  just adds another `TBMIconDrawer` val and a line in `TBMIcons`), but
+  isn't the icon-coverage gap it once was.
 - **TBMRefraction** (section 12's optical light-bending effect) wasn't
   built this phase — a convincing from-scratch refraction effect (lensing/
   displacement of what's behind a surface) is substantially harder than

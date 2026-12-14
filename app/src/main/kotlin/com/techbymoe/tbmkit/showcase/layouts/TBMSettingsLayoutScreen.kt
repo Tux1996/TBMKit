@@ -27,6 +27,7 @@ import com.techbymoe.tbmkit.core.theme.TBMTheme
 import com.techbymoe.tbmkit.icons.TBMIcon
 import com.techbymoe.tbmkit.icons.TBMIconDrawer
 import com.techbymoe.tbmkit.icons.TBMIcons
+import com.techbymoe.tbmkit.icons.TBMSymbols
 import com.techbymoe.tbmkit.navigation.bar.TBMLargeTitleNavigationBar
 
 /**
@@ -76,7 +77,7 @@ fun TBMSettingsLayoutScreen(onBack: () -> Unit) {
                         {
                             TBMListRow(
                                 title = "Airplane Mode",
-                                leading = { SettingsIconBadge(TBMIcons.Connectivity.AirplaneMode, colors.systemOrange) },
+                                leading = { SettingsIconBadge(TBMSymbols.Plane, colors.systemOrange) },
                                 trailing = { TBMToggle(checked = airplaneMode, onCheckedChange = { airplaneMode = it }) },
                             )
                         },
@@ -84,7 +85,7 @@ fun TBMSettingsLayoutScreen(onBack: () -> Unit) {
                             TBMListRow(
                                 title = "Wi-Fi",
                                 subtitle = if (wifiOn) "Home" else null,
-                                leading = { SettingsIconBadge(TBMIcons.Networking.Wifi, colors.systemBlue) },
+                                leading = { SettingsIconBadge(TBMSymbols.Wifi, colors.systemBlue) },
                                 showDisclosureChevron = true,
                                 onClick = { wifiOn = !wifiOn },
                             )
@@ -93,7 +94,7 @@ fun TBMSettingsLayoutScreen(onBack: () -> Unit) {
                             TBMListRow(
                                 title = "Bluetooth",
                                 subtitle = "On",
-                                leading = { SettingsIconBadge(TBMIcons.Connectivity.Bluetooth, colors.systemBlue) },
+                                leading = { SettingsIconBadge(TBMSymbols.Bluetooth, colors.systemBlue) },
                                 showDisclosureChevron = true,
                                 onClick = {},
                             )
@@ -115,7 +116,7 @@ fun TBMSettingsLayoutScreen(onBack: () -> Unit) {
                         {
                             TBMListRow(
                                 title = "Notifications",
-                                leading = { SettingsIconBadge(TBMIcons.Communication.Bell, colors.systemRed) },
+                                leading = { SettingsIconBadge(TBMSymbols.Bell, colors.systemRed) },
                                 showDisclosureChevron = true,
                                 onClick = {},
                             )

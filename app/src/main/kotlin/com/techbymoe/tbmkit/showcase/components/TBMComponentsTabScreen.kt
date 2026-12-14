@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ private val AllCatalogEntries: List<TBMComponentCatalogEntry> =
 private sealed interface TBMComponentsRoute {
     data object Catalog : TBMComponentsRoute
     data class Demo(val entryId: String) : TBMComponentsRoute
+    data object SymbolsGallery : TBMComponentsRoute
 }
 
 /**
@@ -59,12 +61,15 @@ private sealed interface TBMComponentsRoute {
 fun TBMComponentsTabScreen() {
     val navState = rememberTBMNavigationStackState<TBMComponentsRoute>(TBMComponentsRoute.Catalog)
 
-    TBMNavigationStack(state = navState) { route ->
-        when (route) {
-            TBMComponentsRoute.Catalog -> ComponentsCatalogScreen(onSelect = { navState.push(TBMComponentsRoute.Demo(it)) })
-            is TBMComponentsRoute.Demo -> {
-                val entry = AllCatalogEntries.first { it.id == route.entryId }
-                ComponentDemoScreen(entry = entry, onBack = { navState.pop() })
+    CompositionLocalProvider(LocalTBMSymbolsGalleryOpener provides { navState.push(TBMComponentsRoute.SymbolsGallery) }) {
+        TBMNavigationStack(state = navState) { route ->
+            when (route) {
+                TBMComponentsRoute.Catalog -> ComponentsCatalogScreen(onSelect = { navState.push(TBMComponentsRoute.Demo(it)) })
+                is TBMComponentsRoute.Demo -> {
+                    val entry = AllCatalogEntries.first { it.id == route.entryId }
+                    ComponentDemoScreen(entry = entry, onBack = { navState.pop() })
+                }
+                TBMComponentsRoute.SymbolsGallery -> TBMSymbolsGalleryScreen(onBack = { navState.pop() })
             }
         }
     }

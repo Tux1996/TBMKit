@@ -12,12 +12,22 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.techbymoe.tbmkit.core.theme.TBMTheme
 
-/** SF Symbols' weight scale — thicker strokes at heavier weights, same glyph geometry. */
+/**
+ * SF Symbols' full nine-step weight scale — thicker strokes at heavier
+ * weights, same glyph geometry. `Regular`/`Medium`/`Semibold`/`Bold` keep
+ * the exact fractions they shipped with before this scale had the other
+ * five steps, so no existing icon's rendering shifts by adding them.
+ */
 enum class TBMIconWeight(internal val strokeFraction: Float) {
+    UltraLight(0.040f),
+    Thin(0.052f),
+    Light(0.062f),
     Regular(0.072f),
     Medium(0.086f),
     Semibold(0.10f),
     Bold(0.118f),
+    Heavy(0.136f),
+    Black(0.155f),
 }
 
 /**
@@ -61,4 +71,31 @@ fun TBMIcon(
         val strokeWidthPx = this.size.minDimension * weight.strokeFraction
         with(icon) { draw(tint, strokeWidthPx, filled) }
     }
+}
+
+/**
+ * SwiftUI's string-literal form — `Image(systemName: "heart.fill")` —
+ * for [TBMSymbols]. A trailing `.fill` requests the filled variant, the
+ * same suffix convention SF Symbols itself uses; the bare name requests
+ * the outline. Looked up against [TBMSymbols.byName] at call time, so a
+ * misspelled name fails loudly with the names that *do* exist rather
+ * than silently drawing nothing.
+ */
+@Composable
+fun TBMIcon(
+    symbolName: String,
+    modifier: Modifier = Modifier,
+    tint: Color = TBMTheme.colors.label,
+    size: Dp = 24.dp,
+    weight: TBMIconWeight = TBMIconWeight.Regular,
+    contentDescription: String? = null,
+) {
+    val filled = symbolName.endsWith(".fill")
+    val baseName = if (filled) symbolName.removeSuffix(".fill") else symbolName
+    val icon = TBMSymbols.byName[baseName]
+    requireNotNull(icon) {
+        "No TBMSymbols icon named \"$baseName\" (from \"$symbolName\"). " +
+            "See TBMSymbols.byName.keys, or the searchable gallery in the showcase app, for valid names."
+    }
+    TBMIcon(icon = icon, modifier = modifier, tint = tint, size = size, weight = weight, filled = filled, contentDescription = contentDescription)
 }

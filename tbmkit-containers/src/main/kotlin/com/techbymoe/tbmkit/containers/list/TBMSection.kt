@@ -38,6 +38,7 @@ fun TBMSection(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .padding(horizontal = TBMTheme.spacing.lg)
                 .clip(TBMTheme.shapes.medium)
                 .background(colors.secondaryGroupedBackground),
         ) {
