@@ -36,7 +36,7 @@ fun TBMListRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 55.dp)
             .thenIf(onClick != null) {
                 tbmPressable(enabled = enabled, contentDescription = title, onClick = onClick ?: {})
             }
