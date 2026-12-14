@@ -27,6 +27,12 @@ import com.techbymoe.tbmkit.effects.material.TBMMaterialThickness
  * slots. Outside one, [Modifier.tbmGlassEffect] itself falls back to an
  * opaque tint rather than a see-through flat color standing in for real
  * glass — see docs/limitations.md.
+ *
+ * [glassTint] and [selectedTint] default to theme colors but can be
+ * overridden — e.g. a tab bar floating over a live camera preview (which
+ * can be any color behind it) typically wants a fixed dark glass tint
+ * and a white-based selected highlight instead of theme-accent ones,
+ * the same way a real iOS app's scanner screen does.
  */
 @Composable
 fun <T> TBMFloatingTabBar(
@@ -34,12 +40,14 @@ fun <T> TBMFloatingTabBar(
     selected: T,
     onSelectedChange: (T) -> Unit,
     modifier: Modifier = Modifier,
+    glassTint: Color = TBMTheme.colors.secondaryBackground,
+    selectedTint: Color = TBMTheme.colors.accent,
 ) {
     val colors = TBMTheme.colors
     Row(
         modifier = modifier
             .shadow(elevation = 8.dp, shape = TBMTheme.shapes.capsule, clip = false)
-            .tbmGlassEffect(shape = TBMTheme.shapes.capsule, thickness = TBMMaterialThickness.Regular, tint = colors.secondaryBackground)
+            .tbmGlassEffect(shape = TBMTheme.shapes.capsule, thickness = TBMMaterialThickness.Regular, tint = glassTint)
             .padding(horizontal = TBMTheme.spacing.xs, vertical = TBMTheme.spacing.xs),
         horizontalArrangement = Arrangement.spacedBy(TBMTheme.spacing.xxs),
         verticalAlignment = Alignment.CenterVertically,
@@ -49,7 +57,7 @@ fun <T> TBMFloatingTabBar(
             Column(
                 modifier = Modifier
                     .clip(TBMTheme.shapes.capsule)
-                    .background(if (isSelected) colors.accent.copy(alpha = 0.15f) else Color.Transparent)
+                    .background(if (isSelected) selectedTint.copy(alpha = 0.15f) else Color.Transparent)
                     .tbmPressable(contentDescription = item.label, onClick = { onSelectedChange(item.value) })
                     .padding(horizontal = TBMTheme.spacing.sm, vertical = TBMTheme.spacing.xs),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -59,7 +67,7 @@ fun <T> TBMFloatingTabBar(
                 TBMText(
                     text = item.label,
                     style = TBMTheme.typography.caption2,
-                    color = if (isSelected) colors.accent else colors.secondaryLabel,
+                    color = if (isSelected) selectedTint else colors.secondaryLabel,
                 )
             }
         }
