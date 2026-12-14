@@ -135,6 +135,8 @@ not independently compared · **—** not applicable to this component.
 | `TBMCard` / `TBMGroupBox` | • | • | • | — | — | • | • | — |
 | `TBMListRow` / `TBMSection` | • | • | • | • | • | • | • | — |
 | `TBMSwipeActions` | • | • | • | • | • | ✓¹ | • | — |
+| `TBMRefreshControl` | • | • | • | — | • | • | • | — |
+| `TBMReorderableList` | • | • | • | • | • | ✓¹ | • | — |
 | `TBMAlert` / `TBMActionSheet` | • | • | • | • | • | • | • | — |
 | `TBMSheet` / `TBMBottomSheet` | • | • | • | — | • | • | • | — |
 | `TBMToastHost` / `TBMBanner` | • | • | • | • | • | • | • | — |

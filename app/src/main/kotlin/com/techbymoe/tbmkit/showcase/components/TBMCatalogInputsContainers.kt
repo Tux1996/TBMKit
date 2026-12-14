@@ -1,21 +1,39 @@
 package com.techbymoe.tbmkit.showcase.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import com.techbymoe.tbmkit.containers.card.TBMCard
 import com.techbymoe.tbmkit.containers.divider.TBMDivider
 import com.techbymoe.tbmkit.containers.group.TBMGroupBox
+import com.techbymoe.tbmkit.containers.refresh.TBMRefreshControl
+import com.techbymoe.tbmkit.containers.reorder.TBMReorderableList
 import com.techbymoe.tbmkit.core.text.TBMText
 import com.techbymoe.tbmkit.core.theme.TBMTheme
+import com.techbymoe.tbmkit.icons.TBMIcon
+import com.techbymoe.tbmkit.icons.TBMIcons
 import com.techbymoe.tbmkit.inputs.otp.TBMOTPField
 import com.techbymoe.tbmkit.inputs.searchbar.TBMSearchBar
 import com.techbymoe.tbmkit.inputs.textfield.TBMTextField
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 internal val InputsCatalogEntries: List<TBMComponentCatalogEntry> = listOf(
     TBMComponentCatalogEntry(
@@ -120,6 +138,98 @@ internal val ContainersCatalogEntries: List<TBMComponentCatalogEntry> = listOf(
                 TBMText("Above", style = TBMTheme.typography.body)
                 TBMDivider()
                 TBMText("Below", style = TBMTheme.typography.body)
+            }
+        },
+    ),
+    TBMComponentCatalogEntry(
+        id = "refresh-control",
+        name = "TBMRefreshControl",
+        category = "Containers",
+        description = "SwiftUI's .refreshable { await ... } — a real pull-to-refresh gesture built on Compose's own NestedScrollConnection, not a wrapped Material PullToRefreshBox.",
+        usageCode = """
+            TBMRefreshControl(
+                isRefreshing = isRefreshing,
+                onRefresh = { /* kick off the real refresh */ },
+            ) {
+                LazyColumn { /* your scrollable content */ }
+            }
+        """.trimIndent(),
+        accessibilityNotes = "The pull gesture has no TalkBack equivalent, the same way a real iOS refresh control relies on sight — pair it with a reachable refresh button elsewhere for an accessible alternative, as most real apps do.",
+        preview = {
+            var isRefreshing by remember { mutableStateOf(false) }
+            var refreshCount by remember { mutableIntStateOf(0) }
+            val scope = rememberCoroutineScope()
+            Box(modifier = Modifier.fillMaxWidth().height(220.dp)) {
+                TBMRefreshControl(
+                    isRefreshing = isRefreshing,
+                    onRefresh = {
+                        isRefreshing = true
+                        scope.launch {
+                            delay(1200)
+                            refreshCount += 1
+                            isRefreshing = false
+                        }
+                    },
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    LazyColumn(modifier = Modifier.fillMaxSize()) {
+                        item {
+                            TBMText(
+                                "Pull down to refresh — refreshed $refreshCount time(s)",
+                                style = TBMTheme.typography.footnote,
+                                color = TBMTheme.colors.secondaryLabel,
+                                modifier = Modifier.padding(TBMTheme.spacing.md),
+                            )
+                        }
+                        items(8) { index ->
+                            TBMText(
+                                "Row ${index + 1}",
+                                style = TBMTheme.typography.body,
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = TBMTheme.spacing.md, vertical = TBMTheme.spacing.sm),
+                            )
+                            TBMDivider()
+                        }
+                    }
+                }
+            }
+        },
+    ),
+    TBMComponentCatalogEntry(
+        id = "reorderable-list",
+        name = "TBMReorderableList",
+        category = "Containers",
+        description = "SwiftUI's List.onMove — long-press-then-drag a row past a neighbor to reorder, built from scratch with its own NestedScroll-free drag state machine (no Material ReorderableLazyColumn).",
+        usageCode = """
+            TBMReorderableList(
+                items = items,
+                key = { it.id },
+                onMove = { from, to -> items = items.moved(from, to) },
+            ) { item, isDragging, dragHandleModifier ->
+                MyRow(item, modifier = dragHandleModifier)
+            }
+        """.trimIndent(),
+        accessibilityNotes = "Long-press-then-drag has no TalkBack equivalent, so every row also exposes real \"Move up\"/\"Move down\" custom accessibility actions that call onMove directly — the same gap this library's own accessibility audit found in TBMSwipeActions, fixed here from the start rather than retrofitted.",
+        preview = {
+            var items by remember { mutableStateOf(listOf("Alpha", "Bravo", "Charlie", "Delta", "Echo")) }
+            TBMReorderableList(
+                items = items,
+                key = { it },
+                onMove = { from, to -> items = items.toMutableList().apply { add(to, removeAt(from)) } },
+                modifier = Modifier.fillMaxWidth().height(260.dp),
+            ) { item, isDragging, dragHandleModifier ->
+                TBMCard(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp)
+                        .then(dragHandleModifier),
+                    backgroundColor = if (isDragging) TBMTheme.colors.tertiaryGroupedBackground else TBMTheme.colors.secondaryGroupedBackground,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TBMText(item, style = TBMTheme.typography.body)
+                        Spacer(modifier = Modifier.weight(1f))
+                        TBMIcon(TBMIcons.Navigation.Menu, tint = TBMTheme.colors.tertiaryLabel, size = 18.dp, contentDescription = null)
+                    }
+                }
             }
         },
     ),

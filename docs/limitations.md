@@ -97,13 +97,15 @@ before being treated as a bug.
 
 ## Containers (Phase 3)
 
-- **`TBMRefreshControl` and `TBMReorderableList` are not built yet.**
-  Pull-to-refresh needs a hand-built `NestedScrollConnection` (there is no
-  Material-free stock pull-refresh widget to lean on), and drag-to-reorder
-  needs its own long-press-then-drag gesture state machine; both are the
-  kind of interaction code CLAUDE.md specifically warns needs real,
-  dedicated verification rather than being rushed alongside a dozen other
-  components. Tracked as the one piece of Phase 3 still open.
+- **`TBMReorderableList`'s swap threshold assumes roughly uniform row
+  heights.** It uses the dragged row's own measured height as the unit
+  for every swap decision during that drag, so a list whose rows vary
+  drastically in height (not just slightly, the way most real settings/
+  list rows do) would see the swap point land a little off from where
+  the dragged row visually overlaps its neighbor. See TASKS.md's Phase 3
+  entry for the full account, including the real stuck-indicator race
+  found in `TBMRefreshControl` while verifying it on-device and how it
+  was fixed.
 - **`TBMList`'s style treatment is a simplified approximation.** Real iOS
   inset-grouped lists merge every row of one section into a single
   continuous rounded card with internal dividers; `TBMList` instead gives

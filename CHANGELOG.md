@@ -4,6 +4,36 @@ All notable changes to TBMKit are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project doesn't have
 a tagged release yet, so everything below is unreleased, in-progress work.
 
+## [Unreleased] — Phase 3: TBMRefreshControl and TBMReorderableList
+
+### Added
+
+The two components deferred from Phase 3: `TBMRefreshControl` (SwiftUI's
+`.refreshable`, a real `NestedScrollConnection`-based pull gesture, no
+Material `PullToRefreshBox`) and `TBMReorderableList` (SwiftUI's
+`List.onMove`, a from-scratch long-press-then-drag state machine, no
+Material `ReorderableLazyColumn`). Both ship with real TalkBack
+accessibility — `TBMReorderableList`'s rows expose "Move up"/"Move down"
+custom actions from day one, the same gap this library's own audit found
+and retrofitted onto `TBMSwipeActions` — and real tests: 6 unit tests for
+the reorder swap math (extracted into a plain, Compose-rule-free
+`TBMReorderableListState` class) and a Robolectric semantics test for the
+custom actions, both proved genuine by a deliberate break-then-restore
+check.
+
+### Fixed
+
+A real race in `TBMRefreshControl`, found only by testing the full pull
+gesture on-device rather than trusting a green build: the live-drag
+indicator shared a single `Animatable` with the post-release settle
+animation, updated via fire-and-forget coroutines launched from
+`onPreScroll`/`onPostScroll` (not suspend functions). A fling could
+deliver enough scroll events in one burst that a stale coroutine's
+`snapTo` landed after the retract-to-0 animation completed, leaving the
+indicator stuck mid-spin forever after a successful refresh — reproduced
+twice with repeated screenshots before being fixed by taking the
+Animatable out of the live-drag path entirely.
+
 ## [Unreleased] — Phase 8: visual reference comparison workflow + parity checklist
 
 ### Added

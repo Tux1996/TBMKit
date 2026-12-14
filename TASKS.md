@@ -130,10 +130,59 @@ implementations — real composition, not three copies of similar code.
 - [x] TBMContentUnavailableView
 - [x] TBMSettingsRow / TBMSettingsGroup
 - [x] TBMSwipeActions (real horizontal drag reveal, snap-open/spring-closed)
-- [ ] TBMRefreshControl / TBMReorderableList — deferred: both need careful
-      `NestedScrollConnection`/drag-reorder gesture work that deserves its
-      own dedicated verification pass rather than being rushed alongside
-      everything else in this phase; see "Deferred" below.
+- [x] TBMRefreshControl — SwiftUI's `.refreshable { await ... }`, built on
+      a real `NestedScrollConnection` (no Material `PullToRefreshBox`).
+      A genuine race surfaced only by testing the full gesture end-to-end
+      on-device, not by compiling: the live-drag value was driven by a
+      shared `Animatable`, updated via `scope.launch { snapTo(...) }`
+      calls fired from `onPreScroll`/`onPostScroll` — plain (non-suspend)
+      callbacks, so each scroll event queued its own uncoordinated
+      coroutine. A fling can deliver several such events before
+      `rememberUpdatedState`'s read of `isRefreshing` catches up to a
+      change made moments earlier in `onPreFling`, so a stale queued
+      `snapTo` could land after the retract-to-0 animation finished and
+      silently undo it — the indicator stayed stuck mid-spin forever
+      after a successful refresh. Confirmed with repeated screenshots
+      (the spinner's position was frozen, not animating, yet never
+      reached 0) before and after the fix. Fixed by removing the
+      Animatable from the live-drag path entirely: a plain `pullDistance`
+      state now drives the indicator directly (zero lag, no animation)
+      while dragging, and the Animatable is reserved solely for the two
+      moments nothing is actively being dragged — settling after
+      release, and retracting once `isRefreshing` later turns false —
+      removing the race rather than papering over its timing. Re-verified
+      twice in a row afterward with the identical gesture; both runs
+      incremented the refresh count and retracted cleanly.
+- [x] TBMReorderableList — SwiftUI's `List.onMove`, built from scratch
+      with its own drag state machine (no Material
+      `ReorderableLazyColumn`); long-press-then-drag past a neighbor's
+      midpoint swaps, `Modifier.animateItem()` handles the non-dragged
+      rows' reflow animation for free. The swap math is pulled into a
+      plain `TBMReorderableListState` class specifically so it's unit
+      tested without a Compose rule (6 tests: single-row swaps in both
+      directions, a multi-row swap in one fast drag, staying under the
+      threshold, the first/last-row boundary, and `onDragEnd` clearing
+      state) — the same "extract the pure function, test it directly"
+      pattern as `TBMSlider`'s step-quantization test. Verified on an
+      emulator with a real `adb shell input draganddrop` gesture (the
+      only `adb input` primitive with an actual press-and-hold phase
+      before moving, unlike `input swipe`'s immediate linear
+      interpolation) — dragging "Alpha" down two rows landed it exactly
+      between "Charlie" and "Delta" as shown in a cropped screenshot.
+      Every row also exposes real "Move up"/"Move down" TalkBack custom
+      actions from the start — a long-press-then-drag has no accessible
+      equivalent, the same gap this library's own accessibility audit
+      found in `TBMSwipeActions` — verified with a Robolectric semantics
+      test, proved genuine the same way: temporarily removed the
+      `customActions` modifier, watched the test fail with a real
+      `AssertionError`, then restored it and confirmed the diff was
+      clean before re-passing.
+      **Known limitation, documented rather than silently assumed:** the
+      swap threshold uses the dragged row's own measured height as the
+      unit for every swap in that drag, so a list whose rows vary
+      drastically in height (not just slightly, the way most real
+      settings/list rows do) would see the swap point land a little off
+      from where the dragged row visually overlaps its neighbor.
 - [x] TBMExpandableRow
 - [x] List styles: automatic/plain/grouped/inset/inset grouped/sidebar
       (`TBMListStyle`, consumed by `TBMList`)
@@ -816,5 +865,3 @@ correct — only the expanded large title needed the change.
   real `TBMGlassContainer`/`TBMGlassEffect` mechanism — they predate this
   module. Wiring them together is a real follow-up integration task, not
   forgotten (see docs/limitations.md).
-- **`TBMRefreshControl`/`TBMReorderableList`** (Phase 3) remain the only
-  carried-forward items from earlier phases, unrelated to Phase 6.
