@@ -147,9 +147,17 @@ before being treated as a bug.
   not a theme shape token — TBMKit has no "uneven rounded rectangle"
   primitive yet (rounding only the top two corners), so this is
   component-local chrome pending Phase 6's `TBMUnevenRoundedRectangle`.
-- **`TBMPopover` and `TBMContextMenu` use a flat background, not a real
-  blur** — real blur is Phase 6 (`tbmkit-effects`); see that section
-  below for what wiring one up for real requires.
+- **`TBMPopover` and `TBMContextMenu` (via `TBMDropdownSurface`) use an
+  opaque background, not real blur, and can't use `TBMGlassContainer` to
+  get one.** Both render inside `androidx.compose.ui.window.Popup`, which
+  draws into its own separate Android window — `TBMGlassContainer`'s
+  `GraphicsLayer.record()` capture only reaches content within the same
+  composition's window, so it has nothing to sample across that boundary.
+  Real blur for these would need a different, window-level mechanism
+  (e.g. `RenderEffect` applied to the host window itself, or a
+  `PixelCopy` snapshot of the screen behind the popup), not just wiring
+  up `Modifier.tbmGlassEffect` the way `TBMFloatingTabBar`/`TBMToolbar`
+  were. See Phase 6 below.
 - **`TBMToastHostState` serializes toasts with a `Mutex`,** so a second
   `show()` call waits for the first toast's full duration to elapse before
   it appears, rather than replacing it immediately or stacking them. This
@@ -167,11 +175,14 @@ before being treated as a bug.
   meant restructuring the showcase app's own shell so the bar floats as a
   `content`-slot overlay *over* each tab's screen, rather than sitting in
   its own opaque strip beside it — a flat-colored strip has nothing
-  behind it worth blurring. `TBMToolbar` (`tbmkit-navigation`, Phase 4)
-  and `TBMPopover`/`TBMContextMenu` (`tbmkit-presentation`, Phase 5)
-  still use the flat-tint approximation; wiring them is a real follow-up,
-  not forgotten — see TASKS.md's own entry on the tab bar for exactly
-  what doing this for real involves and how it was verified.
+  behind it worth blurring. **`TBMToolbar` (`tbmkit-navigation`, Phase 4)
+  now uses this too (2026-12-14)**, wired and verified the same way (see
+  TASKS.md's own entry on the tab bar for what doing this for real
+  involves, and this phase's own TASKS.md entry for how `TBMToolbar`
+  specifically was verified). `TBMPopover`/`TBMContextMenu`
+  (`tbmkit-presentation`, Phase 5) remain on an opaque background — not
+  "not yet wired" but architecturally blocked by rendering inside a
+  separate `Popup` window; see the Presentation section above for why.
 - **`TBMGlassContainer` shares one blur radius per container** across
   whatever `TBMGlassEffect` surfaces sample it in a given draw — each
   surface's own draw call sets and restores the radius around itself

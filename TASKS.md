@@ -964,14 +964,32 @@ correct — only the expanded large title needed the change.
       last row can end up transiently under the bar at full scroll,
       mitigated by the bar's own translucency, the same trade-off real
       iOS apps accept for this exact pattern.
-- **`TBMToolbar` (Phase 4) and `TBMPopover`/`TBMContextMenu` (Phase 5)
-  still use the flat-tint glass approximation**, not the real
-  `TBMGlassContainer`/`TBMGlassEffect` mechanism `TBMFloatingTabBar` now
-  uses — they predate Phase 6 and, unlike the tab bar, aren't yet proven
-  to sit somewhere with a `TBMGlassContainer` ancestor whose backdrop is
-  worth blurring in every context they're used (a popover in particular
-  often anchors over varied, momentary content). A real follow-up, not
-  forgotten (see docs/limitations.md).
+- [x] **`TBMToolbar` wired to the real Phase 6 glass engine** (2026-12-14)
+      — same mechanism and same restructuring as `TBMFloatingTabBar`
+      above: `TBMToolbar` itself now draws via `Modifier.tbmGlassEffect`
+      (flat `RectangleShape`, not the tab bar's capsule, since a bottom
+      toolbar is flush with the screen edges), and the showcase's Phase 4
+      demo screen (`Phase4ShowcaseScreen.kt`) was restructured so the
+      toolbar floats as a `TBMGlassContainer` `content`-slot overlay over
+      its scrollable body (the `backdrop`), instead of docking in its own
+      opaque strip below it. **Verified the same two-state way as the tab
+      bar**: scrolled filler rows until they passed under the toolbar and
+      were visibly dimmed/softened compared to the crisp rows above it
+      (confirmed via a cropped screenshot, not assumed), then toggled
+      "Reduce Transparency" and confirmed the toolbar fell back to a
+      fully solid fill that completely hid the row behind it (vs. merely
+      dimmed before) — exercising both the real-blur path and its
+      accessibility fallback. No crash in `adb logcat`.
+- **`TBMPopover`/`TBMContextMenu` (Phase 5) remain on an opaque
+  background — not a "not yet wired" gap, an architectural one.** Both
+  render inside `androidx.compose.ui.window.Popup`, a separate Android
+  window; `TBMGlassContainer`'s same-composition `GraphicsLayer.record()`
+  capture has no way to reach across that window boundary to sample what
+  a popover's own window is floating over. Giving these real blur would
+  need a different mechanism entirely (e.g. a window-level `RenderEffect`
+  on the host window, or a `PixelCopy` snapshot) — not simply applying
+  `Modifier.tbmGlassEffect` the way the tab bar and toolbar were. Real
+  follow-up work, not forgotten (see docs/limitations.md).
 - **A real `TBMGlassContainer` bug surfaced using TBMKit from an actual
   consumer app (2026-12-14), not from this project's own showcase.**
   Wiring a separate Android app's `TBMFloatingTabBar` to real glass the
@@ -988,3 +1006,31 @@ correct — only the expanded large title needed the change.
   shipped without real glass on its tab bar as a result (a plain
   translucent tint instead) rather than forcing a broken render; this is
   real follow-up work for TBMKit itself, not forgotten.
+- **A Material-free reproduction attempt (2026-12-14) did not reproduce
+  the bug above, and the near-miss it produced is its own documented
+  lesson.** Since TBMKit's own showcase can't depend on Material3 at all
+  (this project's own hard rule), the bug's exact trigger — a Material3
+  `Scaffold` + Navigation-Compose `NavHost` — can't be built here
+  directly; the attempt instead tried the theory in isolation with a
+  plain `SubcomposeLayout`-based two-pass layout (measure a "chrome" slot
+  first, then size a "body" slot to the remainder, the same shape
+  `Scaffold` uses internally) as a `TBMGlassContainer` backdrop, with
+  both a `LazyColumn` and a plain scrolling `Column` tried in the body.
+  Screenshots of both looked like they showed the exact ghost — faint
+  duplicate row text offset from the real rows — closely resembling the
+  original report. **Re-checked by cropping and zooming the actual PNG
+  with PIL instead of trusting the on-screen preview (a standing lesson
+  in this project's own memory, confirmed again here): the "ghost" rows
+  were pure, uniform background with zero text in the real pixel data.**
+  It was an artifact of how the image was rendered back for viewing, not
+  present in the screenshot at all. (One thing in those same screenshots
+  *was* real and pixel-confirmed: the test's own "chrome bar" overlapping
+  the status bar clock — but that was just the test's own missing
+  `statusBarsPadding()`, unrelated to glass rendering.) So this attempt
+  neither reproduced nor ruled out the original bug; it only rules out
+  "any SubcomposeLayout-based backdrop, regardless of Material" as a
+  sufficient trigger on its own, since this one didn't ghost. No code
+  change resulted from this attempt, and none was kept. Still real
+  follow-up work: reproduce with a case that includes Material3's actual
+  `Scaffold` (e.g. in a throwaway consumer project, not this one), then
+  fix at the source.
