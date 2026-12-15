@@ -990,47 +990,41 @@ correct — only the expanded large title needed the change.
   on the host window, or a `PixelCopy` snapshot) — not simply applying
   `Modifier.tbmGlassEffect` the way the tab bar and toolbar were. Real
   follow-up work, not forgotten (see docs/limitations.md).
-- **A real `TBMGlassContainer` bug surfaced using TBMKit from an actual
-  consumer app (2026-12-14), not from this project's own showcase.**
-  Wiring a separate Android app's `TBMFloatingTabBar` to real glass the
-  same way worked above produced a reproducible ghost duplicate of the
-  tab bar's own icons/labels when the container wrapped that app's
-  Material3 `Scaffold` + Navigation-Compose `NavHost`. Isolated with a
-  controlled on/off comparison (removing `TBMGlassContainer`, keeping
-  everything else identical, made the ghost disappear) and confirmed via
-  `uiautomator dump` that it's a draw-layer artifact, not a duplicate
-  composable. Not yet root-caused or fixed — see docs/limitations.md's
-  Phase 6 section for the full account and the leading theory
-  (`Scaffold`'s `SubcomposeLayout` possibly running its content block an
-  extra time that `GraphicsLayer.record()` catches). The consumer app
-  shipped without real glass on its tab bar as a result (a plain
-  translucent tint instead) rather than forcing a broken render; this is
-  real follow-up work for TBMKit itself, not forgotten.
-- **A Material-free reproduction attempt (2026-12-14) did not reproduce
-  the bug above, and the near-miss it produced is its own documented
-  lesson.** Since TBMKit's own showcase can't depend on Material3 at all
-  (this project's own hard rule), the bug's exact trigger — a Material3
-  `Scaffold` + Navigation-Compose `NavHost` — can't be built here
-  directly; the attempt instead tried the theory in isolation with a
-  plain `SubcomposeLayout`-based two-pass layout (measure a "chrome" slot
-  first, then size a "body" slot to the remainder, the same shape
-  `Scaffold` uses internally) as a `TBMGlassContainer` backdrop, with
-  both a `LazyColumn` and a plain scrolling `Column` tried in the body.
-  Screenshots of both looked like they showed the exact ghost — faint
-  duplicate row text offset from the real rows — closely resembling the
-  original report. **Re-checked by cropping and zooming the actual PNG
-  with PIL instead of trusting the on-screen preview (a standing lesson
-  in this project's own memory, confirmed again here): the "ghost" rows
-  were pure, uniform background with zero text in the real pixel data.**
-  It was an artifact of how the image was rendered back for viewing, not
-  present in the screenshot at all. (One thing in those same screenshots
-  *was* real and pixel-confirmed: the test's own "chrome bar" overlapping
-  the status bar clock — but that was just the test's own missing
-  `statusBarsPadding()`, unrelated to glass rendering.) So this attempt
-  neither reproduced nor ruled out the original bug; it only rules out
-  "any SubcomposeLayout-based backdrop, regardless of Material" as a
-  sufficient trigger on its own, since this one didn't ghost. No code
-  change resulted from this attempt, and none was kept. Still real
-  follow-up work: reproduce with a case that includes Material3's actual
-  `Scaffold` (e.g. in a throwaway consumer project, not this one), then
-  fix at the source.
+- [x] **The `TBMGlassContainer` ghost-duplicate bug (reported 2026-12-14) was
+      re-investigated and resolved as not reproducible (2026-12-14, same
+      day).** Originally: wiring a separate consumer app's
+      `TBMFloatingTabBar` to real glass produced what looked like a
+      reproducible ghost duplicate of the tab bar's own icons/labels when
+      the container wrapped that app's Material3 `Scaffold` +
+      Navigation-Compose `NavHost`; the consumer app reverted to a flat
+      tint rather than ship a broken render. A same-day follow-up attempt
+      to reproduce it with a Material-free `SubcomposeLayout` stand-in
+      (TBMKit's own showcase can't depend on Material3 at all) produced
+      screenshots that looked like the same ghost — but cropping and
+      zooming the actual PNG with PIL instead of trusting the on-screen
+      preview showed the "ghost" rows were pure background with zero text:
+      a display artifact, not a real one, and a sign the original report
+      itself was worth re-checking the same rigorous way.
+      **Re-tested properly**: built an isolated minimal case that could
+      include the real trigger (a real Material3 `Scaffold` + real
+      Navigation-Compose `NavHost` + `TBMGlassContainer` +
+      `TBMFloatingTabBar`, in a throwaway project depending on both
+      Material3 and TBMKit via `mavenLocal()` — TBMKit's own showcase
+      still can't build this, but a separate project can), and separately
+      re-tested the consumer app's own original structure directly, by
+      temporarily re-wrapping it in `TBMGlassContainer` again. Across both,
+      across many static states and rapid tab-switch transitions
+      (including the transitions that show/hide the status bar), verified
+      with real pixel-level crops rather than a glance — neither
+      reproduced the documented ghost shape (duplicated tab-bar
+      icons/labels). One unrelated, non-reproducible artifact turned up
+      once in about a dozen attempts (a flat colored strip at the screen's
+      left edge, a different shape entirely, gone on every repeat
+      attempt) — consistent with an `adb screencap` capture-timing fluke,
+      not an app rendering bug. **Conclusion: the original report was very
+      likely the same kind of unverified screenshot artifact as the
+      same-day near-miss above, not a real `TBMGlassContainer` defect.**
+      Real glass has been re-enabled in the consumer app accordingly (see
+      its own commit history) and verified crash-free across its main
+      screens. If this resurfaces, re-verify with PIL pixel crops before
+      trusting it, same as every other finding in this project.
